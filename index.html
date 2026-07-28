@@ -3,799 +3,191 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Polestar 2 - Usage Modes Flowchart & State System</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        polestar: {
-                            gold: '#E5AA70', // Swedish Gold accent
-                            goldHover: '#d4985d',
-                            dark: '#0e1012',
-                            card: '#16191d',
-                            border: '#2a2f37',
-                            muted: '#8e98a5',
-                            activeGreen: '#10b981',
-                            inactiveGray: '#4b5563'
-                        }
-                    },
-                    fontFamily: {
-                        sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
-                    }
-                }
-            }
-        }
-    </script>
+    <title>My Gallery of Shamelessly Vibe-Coded Web Apps</title>
     <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-main: #2d3748;
+            --text-muted: #718096;
+            --accent: #4f46e5;
+            --accent-hover: #4338ca;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
         body {
-            background-color: #0b0d0e;
-            color: #e5e7eb;
-            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 2rem;
         }
-        .flow-line {
-            stroke-dasharray: 8;
-            animation: dash 30s linear infinite;
+
+        header {
+            max-width: 1200px;
+            margin: 0 auto 3rem auto;
+            text-align: center;
         }
-        @keyframes dash {
-            to {
-                stroke-dashoffset: -1000;
-            }
+
+        header h1 {
+            font-size: 2.5rem;
+            color: var(--text-main);
+            margin-bottom: 0.5rem;
         }
-        .glow-gold {
-            box-shadow: 0 0 20px rgba(229, 170, 112, 0.25);
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
         }
-        .glow-active {
-            box-shadow: 0 0 15px rgba(16, 185, 129, 0.2);
+
+        .gallery-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
         }
-        .mode-card {
-            transition: all 0.25s ease-in-out;
+
+        .app-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            display: flex;
+            flex-direction: column;
         }
-        /* Custom scrollbar */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
+
+        .app-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
         }
-        ::-webkit-scrollbar-track {
-            background: #111317;
+
+        .thumbnail-container {
+            width: 100%;
+            height: 180px;
+            background: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border-bottom: 1px solid #edf2f7;
+            position: relative;
         }
-        ::-webkit-scrollbar-thumb {
-            background: #2a2f37;
-            border-radius: 4px;
+
+        .thumbnail-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
         }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #3f4754;
+
+        /* Styling for the placeholder state if an image breaks or isn't provided */
+        .placeholder-text {
+            position: absolute;
+            color: #a0aec0;
+            font-size: 0.85rem;
+            text-align: center;
+            padding: 1rem;
+            font-weight: 500;
+        }
+
+        .card-content {
+            padding: 1.5rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-content h3 {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-main);
+        }
+
+        .card-content p {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin-bottom: 1.5rem;
+            flex-grow: 1;
+        }
+
+        .launch-btn {
+            display: inline-block;
+            text-align: center;
+            background-color: var(--accent);
+            color: white;
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: background-color 0.2s ease;
+        }
+
+        .launch-btn:hover {
+            background-color: var(--accent-hover);
         }
     </style>
 </head>
-<body class="min-h-screen bg-[#0b0d0e] text-slate-100 flex flex-col">
+<body>
 
-    <!-- Top Navigation / Header -->
-    <header class="border-b border-polestar-border bg-[#111317]/80 backdrop-blur sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <!-- Polestar Star Symbol -->
-                <div class="w-8 h-8 flex items-center justify-center text-polestar-gold">
-                    <svg viewBox="0 0 100 100" class="w-7 h-7 fill-current">
-                        <!-- Polestar emblem shape -->
-                        <path d="M 50 0 L 58 42 L 100 50 L 58 58 L 50 100 L 42 58 L 0 50 L 42 42 Z" />
-                    </svg>
-                </div>
-                <div>
-                    <h1 class="text-lg font-bold tracking-wider text-white uppercase">POLESTAR 2</h1>
-                    <p class="text-xs text-polestar-muted">Usage Modes & System Transitions Architecture</p>
-                </div>
-            </div>
-            
-            <div class="flex items-center gap-2 text-xs bg-polestar-card border border-polestar-border px-3 py-1.5 rounded-full">
-                <span class="w-2 h-2 rounded-full bg-polestar-gold animate-pulse"></span>
-                <span class="text-slate-300 font-medium">Interactive Guide</span>
-            </div>
-        </div>
+    <header>
+        <h1>My Gallery of Shamelessly Vibe-Coded Web Apps<p>for Personal Usage and Posterity Purposes Only</h1>
+        <p>(Plz do not judge me some of them are kind of cool... maaaybe?)</p>
     </header>
 
-    <!-- Main Content Container -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+    <main class="gallery-grid">
 
-        <!-- Interactive Mode Selector Bar -->
-        <section class="bg-polestar-card border border-polestar-border rounded-xl p-6 shadow-xl">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-                <div>
-                    <h2 class="text-xl font-semibold text-white flex items-center gap-2">
-                        <i data-lucide="layers" class="w-5 h-5 text-polestar-gold"></i>
-                        Select Active Usage Mode
-                    </h2>
-                    <p class="text-sm text-polestar-muted mt-1">Click a mode below to highlight its transition pathways and view precise subsystem states.</p>
-                </div>
-                
-                <!-- Legend -->
-                <div class="flex items-center gap-4 text-xs bg-[#0f1115] px-4 py-2 rounded-lg border border-polestar-border">
-                    <div class="flex items-center gap-1.5">
-                        <span class="w-3 h-3 rounded bg-emerald-500/20 border border-emerald-500 inline-block"></span>
-                        <span class="text-emerald-400 font-medium">Active / Turned ON</span>
-                    </div>
-                    <div class="flex items-center gap-1.5">
-                        <span class="w-3 h-3 rounded bg-slate-700/40 border border-slate-600 inline-block"></span>
-                        <span class="text-slate-400">Inactive / Deactivated</span>
-                    </div>
-                </div>
+        <!-- ==================== APP CARD 1 ==================== -->
+        <div class="app-card">
+            <div class="thumbnail-container">
+                <!-- 1. REPLACE THE URL BELOW WITH YOUR ACTUAL APP SCREENSHOT OR THUMBNAIL IMAGE -->
+                <img src="https://picsum.photos" alt="App Thumbnail">
+                <div class="placeholder-text">Replace img src with your image path</div>
             </div>
-
-            <!-- 3 Primary Mode Selector Cards -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                
-                <!-- Mode 1: Passive Mode -->
-                <button onclick="setMode('passive')" id="btn-passive" class="mode-card p-5 rounded-xl border-2 text-left transition-all duration-200 bg-[#121418] border-polestar-gold glow-gold">
-                    <div class="flex items-center justify-between mb-3">
-                        <span class="text-xs font-mono uppercase tracking-widest text-polestar-gold font-semibold">Mode 01</span>
-                        <i data-lucide="power" class="w-5 h-5 text-slate-400"></i>
-                    </div>
-                    <h3 class="text-lg font-bold text-white mb-1">Passive Mode</h3>
-                    <p class="text-xs text-polestar-muted line-clamp-2">Vehicle is parked, locked or empty. Systems in ultra-low power standby.</p>
-                    <div class="mt-4 pt-3 border-t border-polestar-border/60 flex justify-between items-center text-xs">
-                        <span class="text-slate-400">HV Battery:</span>
-                        <span class="text-red-400 font-medium flex items-center gap-1"><i data-lucide="shield-alert" class="w-3 h-3"></i> Isolated</span>
-                    </div>
-                </button>
-
-                <!-- Mode 2: Comfort Mode -->
-                <button onclick="setMode('comfort')" id="btn-comfort" class="mode-card p-5 rounded-xl border-2 text-left transition-all duration-200 bg-[#121418] border-polestar-border opacity-70 hover:opacity-100">
-                    <div class="flex items-center justify-between mb-3">
-                        <span class="text-xs font-mono uppercase tracking-widest text-slate-400 font-semibold">Mode 02</span>
-                        <i data-lucide="armchair" class="w-5 h-5 text-polestar-gold"></i>
-                    </div>
-                    <h3 class="text-lg font-bold text-white mb-1">Comfort Mode</h3>
-                    <p class="text-xs text-polestar-muted line-clamp-2">Driver seated or infotainment activated. Full cabin HVAC & media available.</p>
-                    <div class="mt-4 pt-3 border-t border-polestar-border/60 flex justify-between items-center text-xs">
-                        <span class="text-slate-400">HV Battery:</span>
-                        <span class="text-emerald-400 font-medium flex items-center gap-1"><i data-lucide="zap" class="w-3 h-3"></i> Connected (HVAC/12V)</span>
-                    </div>
-                </button>
-
-                <!-- Mode 3: Drive Mode -->
-                <button onclick="setMode('drive')" id="btn-drive" class="mode-card p-5 rounded-xl border-2 text-left transition-all duration-200 bg-[#121418] border-polestar-border opacity-70 hover:opacity-100">
-                    <div class="flex items-center justify-between mb-3">
-                        <span class="text-xs font-mono uppercase tracking-widest text-slate-400 font-semibold">Mode 03</span>
-                        <i data-lucide="navigation" class="w-5 h-5 text-emerald-400"></i>
-                    </div>
-                    <h3 class="text-lg font-bold text-white mb-1">Drive Mode</h3>
-                    <p class="text-xs text-polestar-muted line-clamp-2">Brake pressed + Gear selected (D/R). Drivetrain live, instrument cluster 'READY'.</p>
-                    <div class="mt-4 pt-3 border-t border-polestar-border/60 flex justify-between items-center text-xs">
-                        <span class="text-slate-400">HV Battery:</span>
-                        <span class="text-emerald-400 font-medium flex items-center gap-1"><i data-lucide="zap" class="w-3 h-3"></i> High Power Live</span>
-                    </div>
-                </button>
-
+            <div class="card-content">
+                <h3>To-Do List App</h3>
+                <p>A simple task manager with local browser storage, categorization, and sleek dark mode toggles.</p>
+                <!-- 2. REPLACE THE HREF BELOW WITH THE EXACT FILENAME OF YOUR WEB APP -->
+                <a href="todo.html" class="launch-btn">Launch App</a>
             </div>
-        </section>
+        </div>
 
-        <!-- Visual Flowchart Diagram Section -->
-        <section class="bg-polestar-card border border-polestar-border rounded-xl p-6 shadow-xl relative overflow-hidden">
-            <div class="flex items-center justify-between mb-6">
-                <div>
-                    <h2 class="text-xl font-semibold text-white flex items-center gap-2">
-                        <i data-lucide="git-commit" class="w-5 h-5 text-polestar-gold"></i>
-                        Mode Transition Flowchart
-                    </h2>
-                    <p class="text-sm text-polestar-muted mt-1">How actions like key proximity, seat sensors, brake pedal, and gear shifts trigger mode changes.</p>
-                </div>
+        <!-- ==================== APP CARD 2 ==================== -->
+        <div class="app-card">
+            <div class="thumbnail-container">
+                <!-- 1. REPLACE THE URL BELOW WITH YOUR ACTUAL APP SCREENSHOT OR THUMBNAIL IMAGE -->
+                <img src="https://picsum.photos" alt="App Thumbnail">
+                <div class="placeholder-text">Replace img src with your image path</div>
             </div>
-
-            <!-- Flowchart Canvas / Visual Graphic -->
-            <div class="relative bg-[#0d0f12] border border-polestar-border/80 rounded-xl p-6 min-h-[420px] flex flex-col justify-between">
-
-                <!-- Transition Flow Cards Grid -->
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 relative z-10 my-auto">
-                    
-                    <!-- Node 1: PASSIVE -->
-                    <div id="flow-node-passive" class="p-5 rounded-xl border-2 bg-[#14171c] border-polestar-gold transition-all duration-300 relative shadow-lg">
-                        <div class="absolute -top-3 left-4 bg-polestar-gold text-black font-bold text-[10px] px-2 py-0.5 rounded tracking-wider uppercase">
-                            State 01
-                        </div>
-                        <div class="flex items-center gap-3 mb-3 mt-1">
-                            <div class="w-10 h-10 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-300">
-                                <i data-lucide="lock" class="w-5 h-5"></i>
-                            </div>
-                            <div>
-                                <h4 class="font-bold text-white text-base">PASSIVE MODE</h4>
-                                <span class="text-xs text-slate-400">Parked / Vehicle Off</span>
-                            </div>
-                        </div>
-                        <ul class="text-xs text-slate-300 space-y-1.5 pl-2 border-l-2 border-slate-700">
-                            <li class="flex items-center justify-between">
-                                <span>Center Screen</span>
-                                <span class="text-slate-500 font-mono">OFF / Sleep</span>
-                            </li>
-                            <li class="flex items-center justify-between">
-                                <span>HV Battery Relay</span>
-                                <span class="text-red-400 font-mono">Open (Disabled)</span>
-                            </li>
-                            <li class="flex items-center justify-between">
-                                <span>Drivetrain Motors</span>
-                                <span class="text-slate-500 font-mono">Inactive</span>
-                            </li>
-                        </ul>
-                    </div>
-
-                    <!-- Connector 1 -> 2 (Triggers) -->
-                    <div class="hidden lg:flex flex-col justify-center items-center my-auto px-2">
-                        <!-- Arrow Right: Passive -> Comfort -->
-                        <div class="w-full bg-[#181c22] border border-polestar-border p-3 rounded-lg text-center shadow mb-3 relative group hover:border-polestar-gold transition-colors">
-                            <div class="flex items-center justify-center gap-1.5 text-xs text-polestar-gold font-medium mb-1">
-                                <span>Entry / Occupant Sensor</span>
-                                <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                            </div>
-                            <p class="text-[11px] text-slate-400 leading-tight">
-                                • Sit in Driver Seat with Key<br>
-                                <span class="text-slate-500">OR Press Center Display / Play button</span>
-                            </p>
-                        </div>
-
-                        <!-- Arrow Left: Comfort -> Passive -->
-                        <div class="w-full bg-[#181c22] border border-polestar-border p-3 rounded-lg text-center shadow relative group hover:border-slate-500 transition-colors">
-                            <div class="flex items-center justify-center gap-1.5 text-xs text-slate-400 font-medium mb-1">
-                                <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                                <span>Exit / Timeout</span>
-                            </div>
-                            <p class="text-[11px] text-slate-400 leading-tight">
-                                • Driver exits seat + doors close<br>
-                                <span class="text-slate-500">OR vehicle locked via key/handle</span>
-                            </p>
-                        </div>
-                    </div>
-
-                    <!-- Node 2: COMFORT -->
-                    <div id="flow-node-comfort" class="p-5 rounded-xl border-2 bg-[#14171c] border-polestar-border transition-all duration-300 relative shadow-lg">
-                        <div class="absolute -top-3 left-4 bg-slate-700 text-white font-bold text-[10px] px-2 py-0.5 rounded tracking-wider uppercase">
-                            State 02
-                        </div>
-                        <div class="flex items-center gap-3 mb-3 mt-1">
-                            <div class="w-10 h-10 rounded-lg bg-polestar-gold/20 border border-polestar-gold/50 flex items-center justify-center text-polestar-gold">
-                                <i data-lucide="sun" class="w-5 h-5"></i>
-                            </div>
-                            <div>
-                                <h4 class="font-bold text-white text-base">COMFORT MODE</h4>
-                                <span class="text-xs text-slate-400">Infotainment & Cabin Live</span>
-                            </div>
-                        </div>
-                        <ul class="text-xs text-slate-300 space-y-1.5 pl-2 border-l-2 border-polestar-gold">
-                            <li class="flex items-center justify-between">
-                                <span>Center Screen (11.2")</span>
-                                <span class="text-emerald-400 font-mono">ON (Android OS)</span>
-                            </li>
-                            <li class="flex items-center justify-between">
-                                <span>HVAC / Seat Heat</span>
-                                <span class="text-emerald-400 font-mono">ON (HV Powered)</span>
-                            </li>
-                            <li class="flex items-center justify-between">
-                                <span>Drivetrain Motors</span>
-                                <span class="text-slate-500 font-mono">Standby (Locked)</span>
-                            </li>
-                        </ul>
-                    </div>
-
-                    <!-- Connector 2 -> 3 (Triggers) -->
-                    <div class="hidden lg:flex flex-col justify-center items-center my-auto px-2">
-                        <!-- Arrow Right: Comfort -> Drive -->
-                        <div class="w-full bg-[#181c22] border border-polestar-border p-3 rounded-lg text-center shadow mb-3 relative group hover:border-emerald-500 transition-colors">
-                            <div class="flex items-center justify-center gap-1.5 text-xs text-emerald-400 font-medium mb-1">
-                                <span>Engage Drive</span>
-                                <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                            </div>
-                            <p class="text-[11px] text-slate-400 leading-tight">
-                                • Press Brake Pedal<br>
-                                <span class="text-emerald-400/90 font-medium">+ Shift Gear Selector (D or R)</span>
-                            </p>
-                        </div>
-
-                        <!-- Arrow Left: Drive -> Comfort -->
-                        <div class="w-full bg-[#181c22] border border-polestar-border p-3 rounded-lg text-center shadow relative group hover:border-polestar-gold transition-colors">
-                            <div class="flex items-center justify-center gap-1.5 text-xs text-slate-400 font-medium mb-1">
-                                <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                                <span>Park Selected</span>
-                            </div>
-                            <p class="text-[11px] text-slate-400 leading-tight">
-                                • Press 'P' Button on Shifter<br>
-                                <span class="text-slate-500">OR Driver unbuckles & exits</span>
-                            </p>
-                        </div>
-                    </div>
-
-                    <!-- Node 3: DRIVE -->
-                    <div id="flow-node-drive" class="p-5 rounded-xl border-2 bg-[#14171c] border-polestar-border transition-all duration-300 relative shadow-lg">
-                        <div class="absolute -top-3 left-4 bg-emerald-600 text-white font-bold text-[10px] px-2 py-0.5 rounded tracking-wider uppercase">
-                            State 03
-                        </div>
-                        <div class="flex items-center gap-3 mb-3 mt-1">
-                            <div class="w-10 h-10 rounded-lg bg-emerald-500/20 border border-emerald-500/50 flex items-center justify-center text-emerald-400">
-                                <i data-lucide="gauge" class="w-5 h-5"></i>
-                            </div>
-                            <div>
-                                <h4 class="font-bold text-white text-base">DRIVE MODE</h4>
-                                <span class="text-xs text-slate-400">Ready to Drive / Motion Live</span>
-                            </div>
-                        </div>
-                        <ul class="text-xs text-slate-300 space-y-1.5 pl-2 border-l-2 border-emerald-500">
-                            <li class="flex items-center justify-between">
-                                <span>Driver Display</span>
-                                <span class="text-emerald-400 font-mono font-bold">'READY' Active</span>
-                            </li>
-                            <li class="flex items-center justify-between">
-                                <span>Electric Motors</span>
-                                <span class="text-emerald-400 font-mono">Live (Throttle Active)</span>
-                            </li>
-                            <li class="flex items-center justify-between">
-                                <span>Active Safety Systems</span>
-                                <span class="text-emerald-400 font-mono">Pilot Assist / BLIS</span>
-                            </li>
-                        </ul>
-                    </div>
-
-                </div>
-
-                <!-- Mobile Transition Triggers (Visible on mobile/tablet screens) -->
-                <div class="lg:hidden mt-6 space-y-3">
-                    <div class="p-3 bg-[#181c22] border border-polestar-border rounded-lg text-xs space-y-1">
-                        <span class="text-polestar-gold font-bold">Transition 1 ➔ 2 (Passive to Comfort):</span>
-                        <p class="text-slate-300">Sit in driver seat with key present OR press center display play button.</p>
-                    </div>
-                    <div class="p-3 bg-[#181c22] border border-polestar-border rounded-lg text-xs space-y-1">
-                        <span class="text-emerald-400 font-bold">Transition 2 ➔ 3 (Comfort to Drive):</span>
-                        <p class="text-slate-300">Depress brake pedal AND toggle gear shifter to Drive (D) or Reverse (R).</p>
-                    </div>
-                    <div class="p-3 bg-[#181c22] border border-polestar-border rounded-lg text-xs space-y-1">
-                        <span class="text-slate-300 font-bold">Transition 3 ➔ 2 ➔ 1 (Return / Shutdown):</span>
-                        <p class="text-slate-300">Press 'P' button on hexagonal shifter to enter Comfort. Exit driver seat and close door to return to Passive.</p>
-                    </div>
-                </div>
-
-                <!-- Direct Jump Arrow (Drive directly to Passive) -->
-                <div class="mt-6 pt-4 border-t border-polestar-border/60 flex flex-col sm:flex-row items-center justify-between text-xs text-polestar-muted gap-2">
-                    <div class="flex items-center gap-2">
-                        <i data-lucide="shield-off" class="w-4 h-4 text-polestar-gold"></i>
-                        <span><strong>Direct Shutoff Shortcut:</strong> Exiting vehicle while in Drive Mode automatically engages Electronic Park Brake (EPB), shifts to Park, and transitions down to Passive Mode once driver exits.</span>
-                    </div>
-                </div>
-
+            <div class="card-content">
+                <h3>Financial Calculator</h3>
+                <p>An interactive tool built to project compound interest returns, monthly budgets, and debt payoff timelines.</p>
+                <!-- 2. REPLACE THE HREF BELOW WITH THE EXACT FILENAME OF YOUR WEB APP -->
+                <a href="calculator.html" class="launch-btn">Launch App</a>
             </div>
-        </section>
+        </div>
 
-        <!-- Detailed Feature Activation / Deactivation Matrix -->
-        <section class="bg-polestar-card border border-polestar-border rounded-xl p-6 shadow-xl">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-                <div>
-                    <h2 class="text-xl font-semibold text-white flex items-center gap-2">
-                        <i data-lucide="list-checks" class="w-5 h-5 text-polestar-gold"></i>
-                        Subsystem State Matrix
-                    </h2>
-                    <p class="text-sm text-polestar-muted mt-1">Detailed breakdown of what features are active (colored) vs turned off (grayed out) per mode.</p>
-                </div>
-
-                <!-- Mode Indicator Badge -->
-                <div id="matrix-mode-badge" class="px-4 py-2 rounded-lg border bg-polestar-gold/10 border-polestar-gold text-polestar-gold font-semibold text-sm flex items-center gap-2">
-                    <i data-lucide="sliders" class="w-4 h-4"></i>
-                    <span>Viewing: PASSIVE MODE</span>
-                </div>
+        <!-- ==================== APP CARD 3 (TEMPLATE TO COPY) ==================== -->
+        <div class="app-card">
+            <div class="thumbnail-container">
+                <!-- 1. REPLACE THE URL BELOW WITH YOUR ACTUAL APP SCREENSHOT OR THUMBNAIL IMAGE -->
+                <img src="https://picsum.photos" alt="App Thumbnail">
+                <div class="placeholder-text">Replace img src with your image path</div>
             </div>
-
-            <!-- Grid of Subsystem Indicators -->
-            <div id="subsystem-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                <!-- Dynamically Populated via JavaScript -->
+            <div class="card-content">
+                <h3>Your Next App Title</h3>
+                <p>Write a brief description here explaining what this specific Gemini-generated app does and its best features.</p>
+                <!-- 2. REPLACE THE HREF BELOW WITH THE EXACT FILENAME OF YOUR WEB APP -->
+                <a href="your-file-name.html" class="launch-btn">Launch App</a>
             </div>
-        </section>
-
-        <!-- Polestar Interface Graphic Visualizer -->
-        <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            
-            <!-- Polestar Hexagonal Gear Selector Widget -->
-            <div class="bg-polestar-card border border-polestar-border rounded-xl p-6 shadow-xl flex flex-col justify-between">
-                <div>
-                    <div class="flex items-center justify-between mb-4">
-                        <h3 class="font-semibold text-white text-base flex items-center gap-2">
-                            <i data-lucide="disc" class="w-4 h-4 text-polestar-gold"></i>
-                            Gear Selector Console
-                        </h3>
-                        <span class="text-[11px] font-mono bg-slate-800 text-slate-300 px-2 py-0.5 rounded border border-slate-700">Polestar Emblem Gear Stick</span>
-                    </div>
-
-                    <!-- Gear Selector Graphic Representation -->
-                    <div class="bg-[#0f1115] border border-polestar-border rounded-xl p-6 text-center relative overflow-hidden flex flex-col items-center justify-center my-4">
-                        <!-- Hexagonal Hollow Gear Selector representation -->
-                        <div class="relative w-28 h-32 flex items-center justify-center">
-                            <!-- Outer Hexagon shape -->
-                            <svg viewBox="0 0 100 115" class="w-full h-full fill-none stroke-slate-700 stroke-[3]">
-                                <polygon points="50 5, 95 30, 95 85, 50 110, 5 85, 5 30" />
-                            </svg>
-                            
-                            <!-- Illuminated Polestar Logo inside glass hollow shifter -->
-                            <div id="shifter-polestar-logo" class="absolute w-8 h-8 text-slate-600 transition-all duration-300">
-                                <svg viewBox="0 0 100 100" class="w-full h-full fill-current">
-                                    <path d="M 50 0 L 58 42 L 100 50 L 58 58 L 50 100 L 42 58 L 0 50 L 42 42 Z" />
-                                </svg>
-                            </div>
-
-                            <!-- Park Button 'P' at base -->
-                            <div id="shifter-p-button" class="absolute bottom-2 px-3 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-400 text-xs font-bold font-mono">
-                                P
-                            </div>
-                        </div>
-
-                        <!-- Gear Indicator Status -->
-                        <div id="shifter-gear-text" class="mt-2 text-xs font-mono text-slate-400">
-                            Gear Status: <span class="text-white font-bold">PARK (P)</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="text-xs text-polestar-muted bg-[#0d0f12] p-3 rounded-lg border border-polestar-border">
-                    <strong class="text-slate-200">Gear Lever Behavior:</strong> Moving selector toggles forward (R) or backward (D). Tap 'P' button to return to Park and revert to Comfort mode.
-                </div>
-            </div>
-
-            <!-- Driver Display Simulation Widget -->
-            <div class="bg-polestar-card border border-polestar-border rounded-xl p-6 shadow-xl flex flex-col justify-between">
-                <div>
-                    <div class="flex items-center justify-between mb-4">
-                        <h3 class="font-semibold text-white text-base flex items-center gap-2">
-                            <i data-lucide="monitor" class="w-4 h-4 text-polestar-gold"></i>
-                            12.3" Driver Display
-                        </h3>
-                        <span class="text-[11px] font-mono bg-slate-800 text-slate-300 px-2 py-0.5 rounded border border-slate-700">Instrument Cluster</span>
-                    </div>
-
-                    <!-- Digital Gauge Cluster Display Simulation -->
-                    <div class="bg-[#050607] border-2 border-slate-800 rounded-xl p-5 min-h-[170px] flex flex-col justify-between my-4 relative overflow-hidden">
-                        
-                        <!-- Top status bar -->
-                        <div class="flex justify-between items-center text-[11px] font-mono text-slate-500">
-                            <span>PRND Status</span>
-                            <span id="display-battery-level" class="text-slate-400">SOC 82%</span>
-                        </div>
-
-                        <!-- Center Ready Graphic -->
-                        <div class="text-center my-auto">
-                            <div id="display-ready-badge" class="inline-block px-4 py-1 rounded-full border border-slate-800 bg-slate-900 text-slate-600 font-mono font-bold tracking-widest text-sm transition-all">
-                                OFF
-                            </div>
-                            <div id="display-speed" class="text-2xl font-bold text-slate-600 font-mono mt-1">
-                                0 <span class="text-xs font-normal">mph</span>
-                            </div>
-                        </div>
-
-                        <!-- Bottom status info -->
-                        <div class="flex justify-between items-center text-[10px] text-slate-500 font-mono pt-2 border-t border-slate-900">
-                            <span id="display-range">Est Range: 240 mi</span>
-                            <span id="display-drive-mode-name">Mode: Passive</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="text-xs text-polestar-muted bg-[#0d0f12] p-3 rounded-lg border border-polestar-border">
-                    <strong class="text-slate-200">'READY' Indicator:</strong> Drive Mode illuminates a prominent green/white 'READY' symbol, signaling motor power is armed and brake regen is live.
-                </div>
-            </div>
-
-            <!-- Thor's Hammer LED Headlight Status -->
-            <div class="bg-polestar-card border border-polestar-border rounded-xl p-6 shadow-xl flex flex-col justify-between">
-                <div>
-                    <div class="flex items-center justify-between mb-4">
-                        <h3 class="font-semibold text-white text-base flex items-center gap-2">
-                            <i data-lucide="zap" class="w-4 h-4 text-polestar-gold"></i>
-                            Thor's Hammer Lighting
-                        </h3>
-                        <span class="text-[11px] font-mono bg-slate-800 text-slate-300 px-2 py-0.5 rounded border border-slate-700">Exterior LED Signature</span>
-                    </div>
-
-                    <!-- LED Graphic -->
-                    <div class="bg-[#0f1115] border border-polestar-border rounded-xl p-6 flex flex-col items-center justify-center my-4">
-                        <!-- Thor's Hammer T-shaped LED light outline -->
-                        <div class="w-32 h-20 relative flex items-center justify-center">
-                            <svg viewBox="0 0 120 70" class="w-full h-full">
-                                <!-- Thor's Hammer T signature -->
-                                <path id="thors-hammer-path" d="M 10 20 L 110 20 M 110 20 L 110 28 L 65 28 L 65 55 L 50 55 L 50 28 L 10 28 Z" 
-                                      fill="#1e293b" stroke="#334155" stroke-width="2" class="transition-all duration-300"/>
-                            </svg>
-                        </div>
-                        <div id="light-status-text" class="text-xs font-mono text-slate-400 mt-2">
-                            Lights: Off / Welcome Strobe Only
-                        </div>
-                    </div>
-                </div>
-
-                <div class="text-xs text-polestar-muted bg-[#0d0f12] p-3 rounded-lg border border-polestar-border">
-                    <strong class="text-slate-200">Adaptive DRLs:</strong> Daytime Running Lights (DRLs) turn on upon Comfort Mode entry. Full active matrix beam engages automatically in Drive Mode.
-                </div>
-            </div>
-
-        </section>
-
-        <!-- Interactive Transition Step-by-Step Simulator -->
-        <section class="bg-polestar-card border border-polestar-border rounded-xl p-6 shadow-xl">
-            <h2 class="text-xl font-semibold text-white flex items-center gap-2 mb-2">
-                <i data-lucide="play-circle" class="w-5 h-5 text-polestar-gold"></i>
-                Interactive Driver Action Simulator
-            </h2>
-            <p class="text-sm text-polestar-muted mb-6">Test how specific real-world driver actions shift the vehicle between usage modes.</p>
-
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <button onclick="simulateAction('sit')" class="p-3 bg-[#161a22] hover:bg-[#1e2430] border border-polestar-border rounded-lg text-left transition-colors">
-                    <div class="text-xs text-polestar-gold font-mono font-bold mb-1">ACTION 01</div>
-                    <div class="text-sm font-semibold text-white">Sit in Driver Seat</div>
-                    <div class="text-[11px] text-slate-400 mt-1">With Digital Key / Key Fob</div>
-                </button>
-
-                <button onclick="simulateAction('brake_shift')" class="p-3 bg-[#161a22] hover:bg-[#1e2430] border border-polestar-border rounded-lg text-left transition-colors">
-                    <div class="text-xs text-emerald-400 font-mono font-bold mb-1">ACTION 02</div>
-                    <div class="text-sm font-semibold text-white">Press Brake + Shift D</div>
-                    <div class="text-[11px] text-slate-400 mt-1">Engages Drivetrain</div>
-                </button>
-
-                <button onclick="simulateAction('press_park')" class="p-3 bg-[#161a22] hover:bg-[#1e2430] border border-polestar-border rounded-lg text-left transition-colors">
-                    <div class="text-xs text-slate-400 font-mono font-bold mb-1">ACTION 03</div>
-                    <div class="text-sm font-semibold text-white">Press 'P' Park Button</div>
-                    <div class="text-[11px] text-slate-400 mt-1">Stops Drivetrain</div>
-                </button>
-
-                <button onclick="simulateAction('exit')" class="p-3 bg-[#161a22] hover:bg-[#1e2430] border border-polestar-border rounded-lg text-left transition-colors">
-                    <div class="text-xs text-red-400 font-mono font-bold mb-1">ACTION 04</div>
-                    <div class="text-sm font-semibold text-white">Exit Driver Seat & Lock</div>
-                    <div class="text-[11px] text-slate-400 mt-1">Shuts down cabin</div>
-                </button>
-            </div>
-        </section>
+        </div>
 
     </main>
 
-    <!-- Footer -->
-    <footer class="border-t border-polestar-border bg-[#0a0c0e] py-6 mt-10">
-        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-polestar-muted flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div class="flex items-center gap-2">
-                <span class="text-slate-300 font-medium">Polestar 2 Technical Reference Guide</span>
-                <span>•</span>
-                <span>MY2021-MY2024 Architecture</span>
-            </div>
-            <div>
-                <span>Designed for clear visual reference on vehicle operational states.</span>
-            </div>
-        </div>
-    </footer>
-
-    <!-- Logic Script -->
-    <script>
-        // System features configuration
-        const subsystems = [
-            {
-                id: 'hv_battery',
-                name: '400V High Voltage System',
-                icon: 'zap',
-                passive: { active: false, desc: 'Contactors Open / HV Isolated' },
-                comfort: { active: true, desc: 'Contactors Closed (Powers DC-DC & AC Compressor)' },
-                drive: { active: true, desc: 'Full Traction Power Enabled for Drive Motors' }
-            },
-            {
-                id: 'center_screen',
-                name: '11.2" Center Display & Android OS',
-                icon: 'tablet',
-                passive: { active: false, desc: 'Screen OFF (Brief welcome/charging screen on entry)' },
-                comfort: { active: true, desc: 'FULL ACCESS (Google Maps, Spotify, Apps, Settings)' },
-                drive: { active: true, desc: 'FULL ACCESS (Includes driving view & camera options)' }
-            },
-            {
-                id: 'driver_display',
-                name: '12.3" Driver Instrument Display',
-                icon: 'gauge',
-                passive: { active: false, desc: 'Display OFF' },
-                comfort: { active: true, desc: 'Minimal Mode (Shows Battery %, Range, Door Status)' },
-                drive: { active: true, desc: 'FULL ' + '"READY" MODE (Speedometer, Navigation, Regen Gauge)' }
-            },
-            {
-                id: 'drivetrain',
-                name: 'Electric Motors & Accelerator',
-                icon: 'navigation',
-                passive: { active: false, desc: 'Motors Inactive / Throttle Disabled' },
-                comfort: { active: false, desc: 'Motors Inactive (Drive selection locked)' },
-                drive: { active: true, desc: 'LIVE / FULL MOTOR DRIVE (One-Pedal Drive Active)' }
-            },
-            {
-                id: 'climate',
-                name: 'Cabin HVAC & Seat Heating',
-                icon: 'thermometer',
-                passive: { active: false, desc: 'OFF (Preconditioning available via Polestar App)' },
-                comfort: { active: true, desc: 'FULL HVAC ON (Fan, Temp, Heated Seats & Wheel)' },
-                drive: { active: true, desc: 'FULL HVAC ON' }
-            },
-            {
-                id: 'lighting',
-                name: "Thor's Hammer LED Lighting",
-                icon: 'sun',
-                passive: { active: false, desc: 'OFF (Welcome strobe triggers on approach)' },
-                comfort: { active: true, desc: 'Daytime Running Lights (DRLs) Active' },
-                drive: { active: true, desc: 'Full Active Matrix Beam / Automatic Lighting' }
-            },
-            {
-                id: 'active_safety',
-                name: 'ADAS & Safety Systems',
-                icon: 'shield-check',
-                passive: { active: false, desc: 'Passive Alarm & Immobilizer Active' },
-                comfort: { active: false, desc: 'Park Distance Sensors Ready' },
-                drive: { active: true, desc: 'FULL ACTIVE (Pilot Assist, ACC, BLIS, City Safety)' }
-            },
-            {
-                id: 'audio_system',
-                name: 'Audio & Bluetooth Media',
-                icon: 'music',
-                passive: { active: false, desc: 'OFF' },
-                comfort: { active: true, desc: 'FULL AUDIO ACTIVE (Harman Kardon / Media Playback)' },
-                drive: { active: true, desc: 'FULL AUDIO ACTIVE' }
-            }
-        ];
-
-        let currentMode = 'passive';
-
-        function initApp() {
-            lucide.createIcons();
-            renderMatrix();
-            updateGraphics();
-        }
-
-        function setMode(mode) {
-            currentMode = mode;
-
-            // Highlight Selector Cards
-            ['passive', 'comfort', 'drive'].forEach(m => {
-                const btn = document.getElementById(`btn-${m}`);
-                const flowNode = document.getElementById(`flow-node-${m}`);
-                
-                if (m === mode) {
-                    btn.className = "mode-card p-5 rounded-xl border-2 text-left transition-all duration-200 bg-[#121418] border-polestar-gold glow-gold scale-[1.02]";
-                    
-                    if (m === 'passive') {
-                        flowNode.className = "p-5 rounded-xl border-2 bg-[#14171c] border-polestar-gold transition-all duration-300 relative shadow-lg glow-gold";
-                    } else if (m === 'comfort') {
-                        flowNode.className = "p-5 rounded-xl border-2 bg-[#14171c] border-polestar-gold transition-all duration-300 relative shadow-lg glow-gold";
-                    } else {
-                        flowNode.className = "p-5 rounded-xl border-2 bg-[#14171c] border-emerald-500 transition-all duration-300 relative shadow-lg glow-active";
-                    }
-                } else {
-                    btn.className = "mode-card p-5 rounded-xl border-2 text-left transition-all duration-200 bg-[#121418] border-polestar-border opacity-60 hover:opacity-100";
-                    flowNode.className = "p-5 rounded-xl border-2 bg-[#14171c] border-polestar-border transition-all duration-300 relative shadow-lg opacity-60";
-                }
-            });
-
-            // Update Badge
-            const badge = document.getElementById('matrix-mode-badge');
-            if (mode === 'passive') {
-                badge.className = "px-4 py-2 rounded-lg border bg-polestar-gold/10 border-polestar-gold text-polestar-gold font-semibold text-sm flex items-center gap-2";
-                badge.innerHTML = `<i data-lucide="power" class="w-4 h-4"></i><span>Viewing: PASSIVE MODE</span>`;
-            } else if (mode === 'comfort') {
-                badge.className = "px-4 py-2 rounded-lg border bg-amber-500/10 border-amber-500 text-amber-400 font-semibold text-sm flex items-center gap-2";
-                badge.innerHTML = `<i data-lucide="armchair" class="w-4 h-4"></i><span>Viewing: COMFORT MODE</span>`;
-            } else {
-                badge.className = "px-4 py-2 rounded-lg border bg-emerald-500/10 border-emerald-500 text-emerald-400 font-semibold text-sm flex items-center gap-2";
-                badge.innerHTML = `<i data-lucide="gauge" class="w-4 h-4"></i><span>Viewing: DRIVE MODE</span>`;
-            }
-
-            renderMatrix();
-            updateGraphics();
-            lucide.createIcons();
-        }
-
-        function renderMatrix() {
-            const grid = document.getElementById('subsystem-grid');
-            grid.innerHTML = '';
-
-            subsystems.forEach(sub => {
-                const stateData = sub[currentMode];
-                const isActive = stateData.active;
-
-                const card = document.createElement('div');
-                card.className = `p-4 rounded-xl border transition-all duration-200 ${
-                    isActive 
-                        ? 'bg-[#131a17] border-emerald-500/50 text-white shadow-lg shadow-emerald-950/20' 
-                        : 'bg-[#111317] border-slate-800 text-slate-400 opacity-60'
-                }`;
-
-                card.innerHTML = `
-                    <div class="flex items-center justify-between mb-2">
-                        <div class="flex items-center gap-2">
-                            <div class="w-8 h-8 rounded-lg ${isActive ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40' : 'bg-slate-800 text-slate-500 border border-slate-700'} flex items-center justify-center">
-                                <i data-lucide="${sub.icon}" class="w-4 h-4"></i>
-                            </div>
-                            <span class="text-xs font-semibold uppercase tracking-wider ${isActive ? 'text-emerald-400' : 'text-slate-500'}">
-                                ${isActive ? 'ACTIVE / ON' : 'OFF / DEACTIVATED'}
-                            </span>
-                        </div>
-                        <span class="w-2.5 h-2.5 rounded-full ${isActive ? 'bg-emerald-400 animate-pulse' : 'bg-slate-600'}"></span>
-                    </div>
-                    <h4 class="font-bold text-sm text-white mb-1">${sub.name}</h4>
-                    <p class="text-xs ${isActive ? 'text-slate-200' : 'text-slate-500'} line-clamp-2">${stateData.desc}</p>
-                `;
-
-                grid.appendChild(card);
-            });
-        }
-
-        function updateGraphics() {
-            // Gear Selector Graphic
-            const logo = document.getElementById('shifter-polestar-logo');
-            const pBtn = document.getElementById('shifter-p-button');
-            const gearText = document.getElementById('shifter-gear-text');
-
-            // Driver Display Graphic
-            const readyBadge = document.getElementById('display-ready-badge');
-            const speed = document.getElementById('display-speed');
-            const modeText = document.getElementById('display-drive-mode-name');
-
-            // Thor's Hammer Graphic
-            const hammer = document.getElementById('thors-hammer-path');
-            const lightText = document.getElementById('light-status-text');
-
-            if (currentMode === 'passive') {
-                logo.className = "absolute w-8 h-8 text-slate-700 transition-all duration-300";
-                pBtn.className = "absolute bottom-2 px-3 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-500 text-xs font-bold font-mono";
-                gearText.innerHTML = `Gear Status: <span class="text-slate-500 font-bold">PARK (Off)</span>`;
-
-                readyBadge.className = "inline-block px-4 py-1 rounded-full border border-slate-800 bg-slate-900 text-slate-600 font-mono font-bold tracking-widest text-sm";
-                readyBadge.innerText = "OFF";
-                speed.className = "text-2xl font-bold text-slate-700 font-mono mt-1";
-                speed.innerHTML = `0 <span class="text-xs font-normal">mph</span>`;
-                modeText.innerText = "Mode: Passive";
-
-                hammer.setAttribute('fill', '#1e293b');
-                hammer.setAttribute('stroke', '#334155');
-                lightText.innerText = "Lights: Off / Welcome Strobe Standby";
-
-            } else if (currentMode === 'comfort') {
-                logo.className = "absolute w-8 h-8 text-polestar-gold transition-all duration-300 drop-shadow-[0_0_8px_rgba(229,170,112,0.6)]";
-                pBtn.className = "absolute bottom-2 px-3 py-0.5 rounded bg-polestar-gold/20 border border-polestar-gold text-polestar-gold text-xs font-bold font-mono";
-                gearText.innerHTML = `Gear Status: <span class="text-polestar-gold font-bold">PARK (Comfort Active)</span>`;
-
-                readyBadge.className = "inline-block px-4 py-1 rounded-full border border-amber-500/40 bg-amber-500/10 text-amber-400 font-mono font-bold tracking-widest text-sm";
-                readyBadge.innerText = "STANDBY";
-                speed.className = "text-2xl font-bold text-slate-400 font-mono mt-1";
-                speed.innerHTML = `0 <span class="text-xs font-normal">mph</span>`;
-                modeText.innerText = "Mode: Comfort";
-
-                hammer.setAttribute('fill', '#e5aa70');
-                hammer.setAttribute('stroke', '#f59e0b');
-                lightText.innerText = "Lights: Thor's Hammer DRLs Active";
-
-            } else if (currentMode === 'drive') {
-                logo.className = "absolute w-8 h-8 text-emerald-400 transition-all duration-300 drop-shadow-[0_0_10px_rgba(16,185,129,0.8)]";
-                pBtn.className = "absolute bottom-2 px-3 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-400 text-xs font-bold font-mono";
-                gearText.innerHTML = `Gear Status: <span class="text-emerald-400 font-bold">DRIVE (D) / REVERSE (R)</span>`;
-
-                readyBadge.className = "inline-block px-4 py-1 rounded-full border border-emerald-500 bg-emerald-500/20 text-emerald-400 font-mono font-bold tracking-widest text-sm shadow-[0_0_12px_rgba(16,185,129,0.4)]";
-                readyBadge.innerText = "READY";
-                speed.className = "text-2xl font-bold text-white font-mono mt-1";
-                speed.innerHTML = `0 <span class="text-xs font-normal">mph</span>`;
-                modeText.innerText = "Mode: Drive Mode Live";
-
-                hammer.setAttribute('fill', '#38bdf8');
-                hammer.setAttribute('stroke', '#0284c7');
-                lightText.innerText = "Lights: Active LED Matrix Headlights On";
-            }
-        }
-
-        function simulateAction(action) {
-            if (action === 'sit') {
-                setMode('comfort');
-            } else if (action === 'brake_shift') {
-                setMode('drive');
-            } else if (action === 'press_park') {
-                setMode('comfort');
-            } else if (action === 'exit') {
-                setMode('passive');
-            }
-        }
-
-        // Initialize on DOM load
-        document.addEventListener('DOMContentLoaded', initApp);
-    </script>
 </body>
 </html>
