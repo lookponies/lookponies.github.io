@@ -191,3 +191,251 @@
 
 </body>
 </html>
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Gemini Web App Gallery</title>
+    <style>
+        :root {
+            --bg-color: #1a1a1a;
+            --desktop-pattern: #262626;
+            --mac-grey: #2d2d2d;
+            --mac-border: #4a4a4a;
+            --mac-border-light: #5a5a5a;
+            --text-main: #e0e0e0;
+            --text-muted: #a0a0a0;
+            --accent: #5c6bc0;
+            --accent-hover: #7986cb;
+            --window-stripe: #3a3a3a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: radial-gradient(var(--desktop-pattern) 15%, transparent 16%);
+            background-size: 16px 16px;
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            padding: 3.5rem 1rem 2rem 1rem;
+        }
+
+        .top-menu-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 28px;
+            background: var(--mac-grey);
+            border-bottom: 2px solid #000;
+            display: flex;
+            align-items: center;
+            padding: 0 1rem;
+            font-size: 0.85rem;
+            font-weight: bold;
+            z-index: 1000;
+        }
+
+        .top-menu-bar span { margin-right: 1.5rem; }
+
+        header {
+            max-width: 1100px;
+            margin: 1rem auto 2.5rem auto;
+            background: var(--mac-grey);
+            border: 2px solid #000;
+            box-shadow: 4px 4px 0px #000;
+            padding: 1.5rem;
+        }
+
+        header h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+        header p { color: var(--text-muted); }
+
+        .gallery-grid {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 2.5rem;
+        }
+
+        .app-window {
+            background: var(--mac-grey);
+            border: 2px solid #000;
+            box-shadow: 6px 6px 0px #000;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .window-title-bar {
+            height: 24px;
+            background: var(--mac-grey);
+            border-bottom: 2px solid #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .window-stripes {
+            position: absolute;
+            left: 30px;
+            right: 30px;
+            height: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .window-stripes div { height: 2px; background: var(--window-stripe); }
+
+        .window-title {
+            background: var(--mac-grey);
+            padding: 0 10px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            z-index: 2;
+        }
+
+        .close-box, .zoom-box {
+            width: 14px;
+            height: 14px;
+            border: 2px solid #000;
+            background: var(--mac-grey);
+            position: absolute;
+            z-index: 3;
+        }
+        .close-box { left: 6px; }
+        .zoom-box { right: 6px; }
+
+        .thumbnail-container {
+            width: 100%;
+            height: 170px;
+            background: #111;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-bottom: 2px solid #000;
+            position: relative;
+        }
+
+        .thumbnail-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .placeholder-indicator {
+            position: absolute;
+            color: #555;
+            font-family: monospace;
+            font-size: 0.75rem;
+            border: 1px dashed #444;
+            padding: 0.5rem;
+        }
+
+        .window-body {
+            padding: 1.25rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            border-top: 1px solid var(--mac-border-light);
+        }
+
+        .window-body h3 { margin-bottom: 0.5rem; }
+
+        .window-body p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+            margin-bottom: 1.5rem;
+            flex-grow: 1;
+        }
+
+        .launch-btn {
+            display: inline-block;
+            text-align: center;
+            background-color: var(--mac-grey);
+            color: var(--text-main);
+            padding: 0.6rem 1rem;
+            border: 2px solid #000;
+            box-shadow: 2px 2px 0px #000;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.1s ease;
+        }
+
+        .launch-btn:hover {
+            background-color: var(--accent);
+            color: #fff;
+            transform: translate(1px, 1px);
+            box-shadow: 1px 1px 0px #000;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-menu-bar">
+        <span></span>
+        <span>File</span>
+        <span>Edit</span>
+        <span>View</span>
+        <span>Special</span>
+    </div>
+
+    <header>
+        <h1>My Shameless Vibe-Coded Web App Gallery<p>for Personal Use & Posterity</h1>
+        <p>(plz do not judge me i mean some of them are kind of cool right?)</p>
+    </header>
+
+    <main class="gallery-grid">
+
+        <!-- CARD 1 -->
+        <div class="app-window">
+            <div class="window-title-bar">
+                <div class="close-box"></div>
+                <div class="window-stripes"><div></div><div></div><div></div></div>
+                <div class="window-title">p2_usagemodes.html</div>
+                <div class="zoom-box"></div>
+            </div>
+            <div class="thumbnail-container">
+                <img src="https://picsum.photos" alt="Preview">
+                <div class="placeholder-indicator">[ IMAGE URL HERE ]</div>
+            </div>
+            <div class="window-body">
+                <h3>Polestar 2 Interactive Usage Mode Explorer</h3>
+                <p>[description]</p>
+                <a href="p2_usagemodes.html" class="launch-btn">Open Application</a>
+            </div>
+        </div>
+
+        <!-- CARD 2 -->
+        <div class="app-window">
+            <div class="window-title-bar">
+                <div class="close-box"></div>
+                <div class="window-stripes"><div></div><div></div><div></div></div>
+                <div class="window-title">calculator.html</div>
+                <div class="zoom-box"></div>
+            </div>
+            <div class="thumbnail-container">
+                <img src="https://picsum.photos" alt="Preview">
+                <div class="placeholder-indicator">[ IMAGE URL HERE ]</div>
+            </div>
+            <div class="window-body">
+                <h3>Financial Calculator</h3>
+                <p>Interactive tool built to project compound interest.</p>
+                <a href="calculator.html" class="launch-btn">Open Application</a>
+            </div>
+        </div>
+
+    </main>
+
+</body>
+</html>
