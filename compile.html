@@ -1,890 +1,1137 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <meta name="theme-color" content="#131314">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ComPile</title>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+  <!-- PDF.js for native in-app PDF rendering & thumbnail generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
-      --bg: #131314;
-      --surface: #1e1f20;
-      --surface-high: #282a2c;
-      --text: #e3e3e3;
-      --muted: #9aa0a6;
-      --accent: #a8c7fa;
-      --border: #333537;
+      --bg: #F8F9FA;
+      --surface: #FFFFFF;
+      --text-primary: #202124;
+      --text-secondary: #5F6368;
+      --border: #E0E0E0;
+      --accent: #1A73E8;
+      --accent-soft: #E8F0FE;
+      --shadow: 0 2px 8px rgba(0,0,0,0.08);
     }
-    * { box-sizing: border-box; font-family: 'Google Sans', Roboto, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; overflow-x: hidden; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: 'Google Sans', 'Roboto', sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      padding-bottom: 90px;
+    }
 
-    /* Top Search Bar */
-    .top-bar { position: sticky; top: 0; z-index: 20; background: var(--bg); padding: 12px 16px 8px; }
+    /* Top App Bar */
+    .app-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--bg);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
     .search-pill {
-      display: flex; align-items: center; gap: 12px;
-      background: var(--surface-high); border-radius: 28px; padding: 10px 16px;
+      flex: 1;
+      background: var(--surface);
+      border-radius: 28px;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow);
     }
     .search-pill input {
-      flex: 1; background: transparent; border: none; color: var(--text); font-size: 16px; outline: none;
+      border: none;
+      outline: none;
+      flex: 1;
+      font-size: 16px;
+      font-family: inherit;
+      background: transparent;
+      color: var(--text-primary);
     }
-    .avatar {
-      width: 30px; height: 30px; border-radius: 50%; background: #4f8cff; color: #fff;
-      display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; cursor: pointer;
+    .icon-btn {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      padding: 8px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .icon-btn:active { background: rgba(0,0,0,0.06); }
+
+    /* Section Headers */
+    .section-header {
+      padding: 12px 20px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .section-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+    }
+    .text-btn {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-weight: 500;
+      font-size: 14px;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 8px;
     }
 
-    /* Section Header */
-    .sec-header { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px 8px; }
-    .sec-title { font-size: 16px; font-weight: 500; color: var(--text); }
-    .text-btn { background: none; border: none; color: var(--accent); font-size: 14px; font-weight: 500; cursor: pointer; padding: 4px 8px; }
+    /* Circular Piles Grid (Google Stack Style) */
+    .piles-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px 8px;
+      padding: 8px 16px 20px;
+    }
+    .pile-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .pile-circle {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFF;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      position: relative;
+    }
+    .pile-item.active .pile-circle {
+      transform: scale(1.08);
+      box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--accent);
+    }
+    .pile-badge {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      background: var(--surface);
+      color: var(--text-primary);
+      font-size: 11px;
+      font-weight: 700;
+      min-width: 20px;
+      height: 20px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 5px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    }
+    .pile-name {
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-primary);
+      max-width: 76px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
 
-    /* Home Circular Piles Grid */
-    .piles-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px 8px; padding: 10px 16px; }
-    .pile-item { display: flex; flex-direction: column; align-items: center; text-align: center; cursor: pointer; position: relative; }
-    .pile-ring {
-      width: 62px; height: 62px; border-radius: 50%; background: var(--surface);
-      border: 3px solid #8ab4f8; display: flex; align-items: center; justify-content: center;
-      margin-bottom: 8px; transition: transform 0.15s;
+    /* Document Cards Grid */
+    .docs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      padding: 4px 16px 24px;
     }
-    .pile-item:active .pile-ring { transform: scale(0.93); }
-    .pile-ring .material-icons-round { font-size: 26px; color: var(--text); }
-    .pile-label { font-size: 12px; color: var(--text); max-width: 76px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .edit-badge {
-      position: absolute; top: -2px; right: 10px; background: var(--accent); color: #000;
-      width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    @media (min-width: 640px) {
+      .docs-grid { grid-template-columns: repeat(4, 1fr); }
     }
-    .edit-badge .material-icons-round { font-size: 13px; }
+    .doc-card {
+      background: var(--surface);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .doc-card:active { transform: scale(0.98); }
+    .doc-thumb-wrap {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      background: #EEF1F5;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .doc-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top;
+      display: block;
+    }
+    .thumb-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      gap: 6px;
+      padding: 12px;
+      text-align: center;
+    }
+    .thumb-placeholder .material-icons-round {
+      font-size: 40px;
+      color: #9AA0A6;
+    }
+    .doc-type-pill {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(32, 33, 36, 0.72);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+    .doc-info {
+      padding: 10px 12px;
+    }
+    .doc-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .doc-meta {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
 
-    .show-more-wrap { display: flex; justify-content: center; margin: 14px 0; }
-    .outline-pill {
-      background: transparent; border: 1px solid var(--border); color: var(--accent);
-      padding: 8px 22px; border-radius: 20px; font-size: 13px; font-weight: 500; cursor: pointer;
+    /* Floating Action Buttons */
+    .fab-group {
+      position: fixed;
+      bottom: 24px;
+      right: 20px;
+      display: flex;
+      gap: 12px;
+      z-index: 30;
     }
-
-    /* All Documents / Filtered Grid */
-    .date-group { padding: 8px 16px 16px; }
-    .date-header { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 10px; }
-    .doc-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
-    .doc-card { cursor: pointer; display: flex; flex-direction: column; }
-    .thumb-box {
-      width: 100%; aspect-ratio: 1 / 1.05; background: #fff; border-radius: 14px;
-      overflow: hidden; position: relative; border: 1px solid var(--border);
-    }
-    .thumb-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .doc-card-title {
-      font-size: 13px; color: var(--text); text-align: center; margin-top: 7px;
-      line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-    }
-
-    /* Floating Add Document Button + Flyout */
-    .fab-container { position: fixed; bottom: 82px; right: 18px; z-index: 40; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
     .fab {
-      display: flex; align-items: center; gap: 10px; background: #2b2d30; color: var(--text);
-      border: 1px solid var(--border); padding: 14px 20px; border-radius: 18px;
-      font-size: 15px; font-weight: 500; box-shadow: 0 6px 18px rgba(0,0,0,0.5); cursor: pointer;
+      height: 56px;
+      border-radius: 28px;
+      border: none;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.2);
     }
-    .fab-plus { font-size: 22px; font-weight: 700; background: linear-gradient(90deg, #4285f4, #ea4335, #fbbc05, #34a853); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .flyout-menu { display: none; flex-direction: column; gap: 8px; align-items: flex-end; }
-    .flyout-menu.open { display: flex; }
-    .flyout-item {
-      display: flex; align-items: center; gap: 10px; background: var(--surface-high); color: var(--text);
-      border: 1px solid var(--border); padding: 11px 16px; border-radius: 14px; font-size: 14px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.45); cursor: pointer; white-space: nowrap;
+    .fab-primary {
+      background: var(--accent);
+      color: #fff;
     }
-    .flyout-item .material-icons-round { color: var(--accent); font-size: 20px; }
+    .fab-secondary {
+      background: var(--surface);
+      color: var(--text-primary);
+      width: 56px;
+      padding: 0;
+      justify-content: center;
+    }
 
-    /* Bottom Navigation */
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; height: 68px; background: var(--surface);
-      display: flex; justify-content: space-around; align-items: center; border-top: 1px solid var(--border); z-index: 30;
-    }
-    .nav-btn {
-      display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: none;
-      color: var(--muted); font-size: 12px; cursor: pointer; width: 110px;
-    }
-    .nav-btn.active { color: var(--accent); }
-    .nav-pill { padding: 3px 18px; border-radius: 16px; display: flex; align-items: center; justify-content: center; }
-    .nav-btn.active .nav-pill { background: rgba(168, 199, 250, 0.18); }
-
-    /* Fullscreen Document Viewer + Swipe-Up Sheet */
+    /* Full-Screen Document Viewer */
     .viewer-overlay {
-      position: fixed; inset: 0; background: var(--bg); z-index: 60; display: none; flex-direction: column;
+      position: fixed;
+      inset: 0;
+      background: #111315;
+      color: #fff;
+      z-index: 50;
+      display: none;
+      flex-direction: column;
     }
     .viewer-overlay.open { display: flex; }
-    .viewer-top {
-      display: flex; align-items: center; justify-content: space-between; padding: 12px 14px;
-      background: var(--bg); z-index: 2; gap: 10px;
+    .viewer-header {
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(17,19,21,0.92);
+      z-index: 2;
     }
-    .viewer-title { flex: 1; font-size: 17px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .icon-btn { background: none; border: none; color: var(--text); padding: 6px; cursor: pointer; display: flex; align-items: center; }
-    .preview-area { flex: 1; background: #000; position: relative; overflow: hidden; padding-bottom: 150px; }
-    .preview-area iframe { width: 100%; height: 100%; border: none; }
+    .viewer-header .icon-btn { color: #fff; }
+    .viewer-title {
+      flex: 1;
+      font-size: 16px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .viewer-canvas-area {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 12px 140px;
+      gap: 12px;
+    }
+    .viewer-canvas-area canvas, .viewer-canvas-area img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+      background: #fff;
+    }
+    .viewer-loader {
+      margin: auto;
+      text-align: center;
+      color: #BDC1C6;
+    }
 
-    /* Swipeable Bottom Details Sheet */
-    .details-sheet {
-      position: fixed; left: 0; right: 0; bottom: 0; height: 84vh;
-      background: var(--surface); border-top-left-radius: 20px; border-top-right-radius: 20px;
-      box-shadow: 0 -6px 24px rgba(0,0,0,0.6); z-index: 70;
-      transform: translateY(calc(84vh - 175px)); transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
-      display: flex; flex-direction: column;
+    /* Bottom Details Sheet inside Viewer */
+    .details-drawer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--surface);
+      color: var(--text-primary);
+      border-radius: 24px 24px 0 0;
+      padding: 12px 20px 28px;
+      max-height: 75vh;
+      overflow-y: auto;
+      transform: translateY(calc(100% - 68px));
+      transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+      z-index: 55;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.25);
     }
-    .details-sheet.expanded { transform: translateY(0); }
-    .sheet-handle-area { padding: 10px 18px 8px; cursor: grab; touch-action: none; }
-    .drag-bar { width: 36px; height: 4px; background: #5f6368; border-radius: 2px; margin: 0 auto 10px; }
-    .sheet-header { display: flex; justify-content: space-between; align-items: center; }
-    .sheet-scroll { flex: 1; overflow-y: auto; padding: 0 18px 40px; }
+    .details-drawer.expanded { transform: translateY(0); }
+    .drawer-handle-area {
+      padding: 4px 0 14px;
+      cursor: pointer;
+      text-align: center;
+    }
+    .drawer-pill {
+      width: 40px;
+      height: 4px;
+      background: #DADCE0;
+      border-radius: 2px;
+      margin: 0 auto 10px;
+    }
+    .drawer-peek-title {
+      font-weight: 500;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .field-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+    }
+    .field-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .field-val {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-top: 2px;
+      word-break: break-word;
+    }
+    .copy-chip {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: none;
+      border-radius: 16px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .pile-chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .pile-tag {
+      padding: 6px 12px;
+      border-radius: 16px;
+      font-size: 13px;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pile-tag.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
 
-    .detail-row {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 13px 0; border-bottom: 1px solid var(--border); gap: 12px;
-    }
-    .detail-k { font-size: 14px; color: var(--muted); flex: 0 0 36%; }
-    .detail-v { font-size: 14px; color: var(--text); flex: 1; word-break: break-word; }
-    .copy-icon-btn { background: none; border: none; color: var(--muted); cursor: pointer; padding: 4px; }
-    .copy-icon-btn:active { color: var(--accent); }
-
-    /* Edit Inputs inside Sheet & Modals */
-    .edit-input {
-      width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text);
-      padding: 10px 12px; border-radius: 8px; font-size: 14px;
-    }
-    .pile-chips-select { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-    .tag-chip {
-      display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 20px;
-      border: 1px solid var(--border); background: var(--bg); color: var(--muted); font-size: 13px; cursor: pointer;
-    }
-    .tag-chip.selected { border-color: var(--accent); color: var(--text); background: rgba(168, 199, 250, 0.12); }
-
-    /* Modals */
+    /* Generic Modal */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 90;
-      display: none; align-items: center; justify-content: center; padding: 16px;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
     }
     .modal-backdrop.open { display: flex; }
-    .modal-box {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
-      width: 100%; max-width: 400px; max-height: 85vh; overflow-y: auto; padding: 20px;
+    .modal-card {
+      background: var(--surface);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 420px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
     }
-    .icon-picker-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 10px 0; }
-    .pick-icon {
-      aspect-ratio: 1; border-radius: 10px; border: 1px solid var(--border); background: var(--bg);
-      color: var(--text); display: flex; align-items: center; justify-content: center; cursor: pointer;
+    .modal-title {
+      font-size: 20px;
+      font-weight: 500;
+      margin: 0 0 16px;
     }
-    .pick-icon.selected { border-color: var(--accent); background: rgba(168,199,250,0.2); color: var(--accent); }
-    .color-picker-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
-    .pick-color { width: 30px; height: 30px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; }
-    .pick-color.selected { border-color: #fff; transform: scale(1.12); }
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      font-family: inherit;
+    }
+    .btn-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .btn {
+      padding: 10px 18px;
+      border-radius: 20px;
+      border: none;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-ghost { background: transparent; color: var(--text-secondary); }
+    .btn-danger { background: #FCE8E6; color: #D93025; }
 
-    /* Loader & Toast */
-    #loader {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 100;
-      display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    /* Toast & Loading */
+    .toast {
+      position: fixed;
+      bottom: 94px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #323232;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 24px;
+      font-size: 14px;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
     }
-    .spinner { width: 36px; height: 36px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+    .toast.show { opacity: 1; }
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid rgba(26,115,232,0.2);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 8px;
+    }
     @keyframes spin { to { transform: rotate(360deg); } }
-    #toast {
-      position: fixed; bottom: 88px; left: 50%; transform: translateX(-50%); background: #303134;
-      color: #fff; padding: 10px 18px; border-radius: 20px; font-size: 13px; display: none; z-index: 110;
-    }
   </style>
 </head>
 <body>
 
-  <div class="top-bar">
+  <!-- Top Search & Settings Bar -->
+  <header class="app-bar">
     <div class="search-pill">
-      <span class="material-icons-round" style="color:var(--muted)">search</span>
-      <input type="text" id="searchInput" placeholder="Search your documents" oninput="handleSearch()">
-      <div class="avatar" title="Connection Settings" onclick="openSetupModal()">CP</div>
+      <span class="material-icons-round" style="color:#5F6368">search</span>
+      <input type="text" id="searchInput" placeholder="Search documents, text, fields..." oninput="renderDocuments()">
+      <button class="icon-btn" id="clearSearchBtn" style="display:none" onclick="clearSearch()">
+        <span class="material-icons-round">close</span>
+      </button>
     </div>
+    <button class="icon-btn" onclick="openSetupModal()" title="API Connection">
+      <span class="material-icons-round">settings</span>
+    </button>
+  </header>
+
+  <!-- Piles Section -->
+  <div class="section-header">
+    <span class="section-title">Piles</span>
+    <button class="text-btn" onclick="openPileEditor()">+ New Pile</button>
   </div>
+  <section class="piles-grid" id="pilesGrid"></section>
 
-  <div id="homeView">
-    <div class="sec-header">
-      <span class="sec-title">Your Piles</span>
-      <div>
-        <button class="text-btn" onclick="openPileModal(null)">+ New</button>
-        <button class="text-btn" id="editPilesToggle" onclick="togglePileEditMode()">Edit</button>
-      </div>
-    </div>
-    <div id="pilesGrid" class="piles-grid"></div>
-    <div class="show-more-wrap" id="showMoreWrap" style="display:none;">
-      <button class="outline-pill" id="showMoreBtn" onclick="toggleShowAllPiles()">Show more</button>
-    </div>
+  <!-- Documents Section -->
+  <div class="section-header">
+    <span class="section-title" id="docsSectionTitle">All Documents</span>
+    <span style="font-size:12px;color:var(--text-secondary)" id="docsCount"></span>
   </div>
+  <section class="docs-grid" id="docsGrid"></section>
 
-  <div id="docsView" style="display:none;">
-    <div class="sec-header" id="filterBanner" style="display:none;">
-      <div style="display:flex;align-items:center;gap:8px;">
-        <button class="icon-btn" onclick="clearPileFilter()"><span class="material-icons-round">arrow_back</span></button>
-        <span class="sec-title" id="filterTitle">Pile</span>
-      </div>
-    </div>
-    <div id="docsContainer"></div>
-  </div>
+  <!-- Hidden File Inputs -->
+  <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleFileSelect(event)">
+  <input type="file" id="uploadInput" accept="application/pdf,image/*" style="display:none" onchange="handleFileSelect(event)">
 
-  <input type="file" id="scanInput" accept="image/*" capture="environment" style="display:none" onchange="handleFileUpload(this)">
-  <input type="file" id="galleryInput" accept="image/*" style="display:none" onchange="handleFileUpload(this)">
-  <input type="file" id="pdfInput" accept="application/pdf" style="display:none" onchange="handleFileUpload(this)">
-
-  <div class="fab-container">
-    <div class="flyout-menu" id="flyoutMenu">
-      <div class="flyout-item" onclick="triggerInput('scanInput')">
-        <span class="material-icons-round">document_scanner</span> Scan
-      </div>
-      <div class="flyout-item" onclick="triggerInput('galleryInput')">
-        <span class="material-icons-round">photo_library</span> Import from Gallery
-      </div>
-      <div class="flyout-item" onclick="triggerInput('pdfInput')">
-        <span class="material-icons-round">picture_as_pdf</span> Import PDF
-      </div>
-      <div class="flyout-item" onclick="syncDriveIncoming()">
-        <span class="material-icons-round">sync</span> Process Drive Incoming
-      </div>
-    </div>
-    <button class="fab" onclick="toggleFlyout()">
-      <span class="fab-plus">+</span> Add document
+  <!-- Floating Scan & Upload Buttons -->
+  <div class="fab-group">
+    <button class="fab fab-secondary" onclick="document.getElementById('uploadInput').click()" title="Upload PDF or Image">
+      <span class="material-icons-round">upload_file</span>
+    </button>
+    <button class="fab fab-primary" onclick="document.getElementById('cameraInput').click()">
+      <span class="material-icons-round">document_scanner</span>
+      <span>Scan</span>
     </button>
   </div>
 
-  <div class="bottom-nav">
-    <button class="nav-btn active" id="navHome" onclick="switchTab('home')">
-      <div class="nav-pill"><span class="material-icons-round">home</span></div>
-      <span>Home</span>
-    </button>
-    <button class="nav-btn" id="navDocs" onclick="switchTab('docs')">
-      <div class="nav-pill"><span class="material-icons-round">description</span></div>
-      <span>All documents</span>
-    </button>
-  </div>
-
+  <!-- Full-Screen Document Viewer -->
   <div class="viewer-overlay" id="viewerOverlay">
-    <div class="viewer-top">
-      <button class="icon-btn" onclick="closeViewer()"><span class="material-icons-round">arrow_back</span></button>
+    <div class="viewer-header">
+      <button class="icon-btn" onclick="closeViewer()">
+        <span class="material-icons-round">arrow_back</span>
+      </button>
       <div class="viewer-title" id="viewerTitle">Document</div>
-      <a class="icon-btn" id="viewerExtLink" target="_blank" title="Open in Drive"><span class="material-icons-round">open_in_new</span></a>
-      <button class="icon-btn" onclick="deleteCurrentDoc()" title="Delete"><span class="material-icons-round">delete_outline</span></button>
-    </div>
-    <div class="preview-area" onclick="collapseSheet()">
-      <iframe id="docFrame" src=""></iframe>
+      <button class="icon-btn" onclick="deleteCurrentDoc()" title="Delete Document">
+        <span class="material-icons-round">delete</span>
+      </button>
     </div>
 
-    <div class="details-sheet" id="detailsSheet">
-      <div class="sheet-handle-area" id="sheetHandle">
-        <div class="drag-bar"></div>
-        <div class="sheet-header">
-          <span style="font-size:16px;font-weight:500;">Details</span>
-          <button class="text-btn" id="docEditBtn" onclick="toggleDocEdit()">Edit</button>
+    <div class="viewer-canvas-area" id="viewerCanvasArea" onclick="collapseDrawer()">
+      <div class="viewer-loader" id="viewerLoader">
+        <div class="spinner"></div>
+        <div>Loading private document...</div>
+      </div>
+    </div>
+
+    <!-- Swipe/Tap-Up Details Drawer -->
+    <div class="details-drawer" id="detailsDrawer">
+      <div class="drawer-handle-area" onclick="toggleDrawer()">
+        <div class="drawer-pill"></div>
+        <div class="drawer-peek-title">
+          <span class="material-icons-round" style="font-size:18px;color:var(--accent)">info</span>
+          <span>Document Details & Extracted Fields</span>
         </div>
       </div>
-      <div class="sheet-scroll" id="sheetContent"></div>
+
+      <div class="form-group">
+        <label>Title</label>
+        <input type="text" id="editDocTitle">
+      </div>
+      <div class="form-group">
+        <label>Document Date</label>
+        <input type="date" id="editDocDate">
+      </div>
+
+      <label style="font-size:13px;color:var(--text-secondary);display:block;margin-top:12px">Assigned Piles</label>
+      <div class="pile-chips-wrap" id="editDocPiles"></div>
+
+      <label style="font-size:13px;color:var(--text-secondary);display:block;margin-top:16px">Extracted Fields (Tap to Copy)</label>
+      <div id="extractedFieldsList"></div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="saveDocChanges()">Save Changes</button>
+      </div>
     </div>
   </div>
 
+  <!-- Pile Editor Modal -->
   <div class="modal-backdrop" id="pileModal">
-    <div class="modal-box">
-      <h3 style="margin:0 0 12px;" id="pileModalTitle">Edit Pile</h3>
-      <label style="font-size:12px;color:var(--muted);">Pile Name</label>
-      <input type="text" id="pileNameInput" class="edit-input" style="margin:6px 0 14px;" placeholder="e.g., Insurance">
-
-      <label style="font-size:12px;color:var(--muted);">Ring Color</label>
-      <div class="color-picker-row" id="colorPickerRow"></div>
-
-      <label style="font-size:12px;color:var(--muted);">Icon</label>
-      <div class="icon-picker-grid" id="iconPickerGrid"></div>
-
-      <label style="display:flex;align-items:center;gap:8px;margin:12px 0;font-size:14px;">
-        <input type="checkbox" id="pilePinnedInput" checked> Show on Home screen by default
-      </label>
-
-      <div style="display:flex;justify-content:space-between;margin-top:16px;">
-        <button class="text-btn" style="color:#f28b82;" id="deletePileBtn" onclick="removePile()">Delete</button>
-        <div style="display:flex;gap:8px;">
-          <button class="text-btn" onclick="closePileModal()">Cancel</button>
-          <button class="outline-pill" style="background:var(--accent);color:#000;border:none;" onclick="savePile()">Save</button>
-        </div>
+    <div class="modal-card">
+      <h3 class="modal-title" id="pileModalTitle">Edit Pile</h3>
+      <input type="hidden" id="pileEditId">
+      <div class="form-group">
+        <label>Pile Name</label>
+        <input type="text" id="pileEditName" placeholder="e.g., Warranties">
+      </div>
+      <div class="form-group">
+        <label>Material Icon Name</label>
+        <input type="text" id="pileEditIcon" placeholder="e.g., receipt_long, work, pets, folder">
+      </div>
+      <div class="form-group">
+        <label>Circle Color</label>
+        <input type="color" id="pileEditColor" value="#4285F4" style="height:44px;padding:4px">
+      </div>
+      <div class="form-group">
+        <label>Custom Fields to Extract (comma-separated)</label>
+        <input type="text" id="pileEditFields" placeholder="Vendor, Amount, Expiration Date">
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-danger" id="deletePileBtn" onclick="deletePile()" style="margin-right:auto;display:none">Delete</button>
+        <button class="btn btn-ghost" onclick="closePileModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="savePile()">Save</button>
       </div>
     </div>
   </div>
 
+  <!-- Connection Setup Modal -->
   <div class="modal-backdrop" id="setupModal">
-    <div class="modal-box">
-      <h3 style="margin:0 0 6px;">Connect ComPile</h3>
-      <p style="margin:0 0 14px;font-size:13px;color:var(--muted);">Saved locally on this device only.</p>
-      <label style="font-size:12px;color:var(--muted);">Apps Script Web App URL</label>
-      <input type="url" id="apiUrlInput" class="edit-input" style="margin:6px 0 14px;" placeholder="https://script.google.com/macros/s/.../exec">
-      <label style="font-size:12px;color:var(--muted);">App Passcode</label>
-      <input type="password" id="passcodeInput" class="edit-input" style="margin:6px 0 16px;" placeholder="Enter your APP_PASSCODE">
-      <div style="display:flex;justify-content:flex-end;gap:8px;">
-        <button class="outline-pill" style="background:var(--accent);color:#000;border:none;width:100%;" onclick="saveConnection()">Connect</button>
+    <div class="modal-card">
+      <h3 class="modal-title">Connect ComPile Backend</h3>
+      <div class="form-group">
+        <label>Apps Script Web App URL</label>
+        <input type="url" id="apiUrlInput" placeholder="https://script.google.com/macros/s/.../exec">
+      </div>
+      <div class="form-group">
+        <label>App Passcode</label>
+        <input type="password" id="passcodeInput" placeholder="Enter APP_PASSCODE">
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="closeSetupModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveSetup()">Connect</button>
       </div>
     </div>
   </div>
 
-  <div id="loader"><div class="spinner"></div><div id="loaderText">Processing...</div></div>
-  <div id="toast">Copied</div>
+  <div class="toast" id="toast"></div>
 
   <script>
+    // Configure PDF.js worker
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
     let state = {
-      docs: [],
+      apiUrl: localStorage.getItem('compile_api_url') || '',
+      passcode: localStorage.getItem('compile_passcode') || '',
       piles: [],
-      tab: 'home',
-      filterPile: null,
-      showAllPiles: false,
-      editPilesMode: false,
+      documents: [],
+      selectedPileId: null,
       activeDoc: null,
-      docEditMode: false,
-      editingPileOldName: null,
-      selectedIcon: 'folder',
-      selectedColor: '#8ab4f8'
+      thumbCache: {} // In-memory + localStorage cache for private thumbnails
     };
 
-    const ICONS = [
-      'attach_money', 'account_balance', 'credit_card', 'medical_services', 'local_hospital',
-      'work', 'badge', 'directions_car', 'local_gas_station', 'home', 'receipt_long',
-      'school', 'gavel', 'restaurant', 'flight', 'pets', 'child_care', 'shield',
-      'build', 'shopping_bag', 'star', 'description', 'bookmark', 'folder'
-    ];
-    const COLORS = ['#81c995', '#f28b82', '#8ab4f8', '#aecbfa', '#fdd663', '#c58af9', '#78d9ec', '#ff8bcb', '#fcad70', '#9aa0a6'];
+    try {
+      state.thumbCache = JSON.parse(localStorage.getItem('compile_thumb_cache') || '{}');
+    } catch (e) { state.thumbCache = {}; }
 
-    async function callApi(action, params = {}) {
-      const apiUrl = localStorage.getItem('compile_api_url');
-      const passcode = localStorage.getItem('compile_passcode');
-      if (!apiUrl || !passcode) {
+    window.addEventListener('DOMContentLoaded', () => {
+      if (!state.apiUrl || !state.passcode) {
         openSetupModal();
-        throw new Error('Missing connection settings');
+      } else {
+        loadAppData();
       }
+    });
 
-      const res = await fetch(apiUrl, {
+    async function apiCall(payload) {
+      const res = await fetch(state.apiUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action, passcode, ...params })
+        body: JSON.stringify({ ...payload, passcode: state.passcode })
       });
-
-      const json = await res.json();
-      if (!json.ok) {
-        if (json.error && json.error.includes('Unauthorized')) openSetupModal();
-        throw new Error(json.error || 'Server error');
-      }
-      return json.data;
+      const data = await res.json();
+      if (!data.success) throw new Error(data.error || 'API error');
+      return data;
     }
 
-    function openSetupModal() {
-      document.getElementById('apiUrlInput').value = localStorage.getItem('compile_api_url') || '';
-      document.getElementById('passcodeInput').value = localStorage.getItem('compile_passcode') || '';
-      document.getElementById('setupModal').classList.add('open');
-    }
-
-    function saveConnection() {
-      const url = document.getElementById('apiUrlInput').value.trim();
-      const pass = document.getElementById('passcodeInput').value.trim();
-      if (!url || !pass) return alert('Please enter both the Web App URL and your Passcode.');
-      localStorage.setItem('compile_api_url', url);
-      localStorage.setItem('compile_passcode', pass);
-      document.getElementById('setupModal').classList.remove('open');
-      init();
-    }
-
-    async function init() {
-      setupSheetSwipe();
-      if (!localStorage.getItem('compile_api_url') || !localStorage.getItem('compile_passcode')) {
-        openSetupModal();
-        return;
-      }
+    async function loadAppData() {
+      showToast('Syncing with Drive...');
       try {
-        showLoader('Loading ComPile...');
-        const data = await callApi('getAppData');
-        state.docs = data.docs || [];
+        const data = await apiCall({ action: 'init' });
         state.piles = data.piles || [];
-        hideLoader();
-        renderAll();
+        state.documents = data.documents || [];
+        renderPiles();
+        renderDocuments();
       } catch (err) {
-        hideLoader();
-        alert(err.message);
+        showToast('Sync failed: ' + err.message);
       }
     }
 
-    function renderAll() {
-      renderPilesGrid();
-      renderDocsList();
-    }
-
-    // --- HOME PILES ---
-    function renderPilesGrid() {
+    // Render Circular Piles
+    function renderPiles() {
       const grid = document.getElementById('pilesGrid');
-      const visiblePiles = (state.showAllPiles || state.editPilesMode)
-        ? state.piles
-        : state.piles.filter(p => p.pinned);
+      grid.innerHTML = '';
 
-      const showMoreWrap = document.getElementById('showMoreWrap');
-      if (!state.editPilesMode && (state.piles.length > visiblePiles.length || state.showAllPiles)) {
-        showMoreWrap.style.display = 'flex';
-        document.getElementById('showMoreBtn').textContent = state.showAllPiles ? 'Show less' : 'Show more';
-      } else {
-        showMoreWrap.style.display = 'none';
-      }
-
-      grid.innerHTML = visiblePiles.map(p => `
-        <div class="pile-item" onclick="handlePileClick('${escapeAttr(p.name)}')">
-          <div class="pile-ring" style="border-color:${p.color}">
-            <span class="material-icons-round">${p.icon}</span>
+      state.piles.forEach(pile => {
+        const count = state.documents.filter(d => (d.piles || []).includes(pile.id)).length;
+        const isActive = state.selectedPileId === pile.id;
+        const el = document.createElement('div');
+        el.className = 'pile-item' + (isActive ? ' active' : '');
+        el.innerHTML = `
+          <div class="pile-circle" style="background:${pile.color || '#4285F4'}">
+            <span class="material-icons-round" style="font-size:28px">${pile.icon || 'folder'}</span>
+            ${count > 0 ? `<span class="pile-badge">${count}</span>` : ''}
           </div>
-          ${state.editPilesMode ? `<div class="edit-badge"><span class="material-icons-round">edit</span></div>` : ''}
-          <div class="pile-label">${escapeHtml(p.name)}</div>
-        </div>
-      `).join('');
-    }
+          <div class="pile-name">${escapeHtml(pile.name)}</div>
+        `;
 
-    function toggleShowAllPiles() {
-      state.showAllPiles = !state.showAllPiles;
-      renderPilesGrid();
-    }
+        // Tap to filter; long-press to edit
+        let pressTimer;
+        el.addEventListener('touchstart', () => {
+          pressTimer = setTimeout(() => openPileEditor(pile), 600);
+        }, { passive: true });
+        el.addEventListener('touchend', () => clearTimeout(pressTimer));
+        el.addEventListener('contextmenu', (e) => {
+          e.preventDefault();
+          openPileEditor(pile);
+        });
+        el.addEventListener('click', () => {
+          state.selectedPileId = isActive ? null : pile.id;
+          renderPiles();
+          renderDocuments();
+        });
 
-    function togglePileEditMode() {
-      state.editPilesMode = !state.editPilesMode;
-      document.getElementById('editPilesToggle').textContent = state.editPilesMode ? 'Done' : 'Edit';
-      renderPilesGrid();
-    }
-
-    function handlePileClick(name) {
-      if (state.editPilesMode) {
-        const pile = state.piles.find(p => p.name === name);
-        openPileModal(pile);
-      } else {
-        state.filterPile = name;
-        document.getElementById('homeView').style.display = 'none';
-        document.getElementById('docsView').style.display = 'block';
-        document.getElementById('filterBanner').style.display = 'flex';
-        document.getElementById('filterTitle').textContent = name;
-        renderDocsList();
-      }
-    }
-
-    function clearPileFilter() {
-      state.filterPile = null;
-      document.getElementById('filterBanner').style.display = 'none';
-      if (state.tab === 'home') {
-        document.getElementById('homeView').style.display = 'block';
-        document.getElementById('docsView').style.display = 'none';
-      }
-      renderDocsList();
-    }
-
-    // --- DOCUMENTS THUMBNAIL GRID ---
-    function renderDocsList() {
-      const q = document.getElementById('searchInput').value.toLowerCase();
-      const filtered = state.docs.filter(d => {
-        if (state.filterPile && !d.piles.includes(state.filterPile)) return false;
-        if (!q) return true;
-        const blob = (d.title + ' ' + d.piles.join(' ') + ' ' + JSON.stringify(d.extracted) + ' ' + JSON.stringify(d.custom)).toLowerCase();
-        return blob.includes(q);
+        grid.appendChild(el);
       });
+    }
 
-      const container = document.getElementById('docsContainer');
-      if (!filtered.length) {
-        container.innerHTML = `<div style="text-align:center;color:var(--muted);padding:48px 20px;">No documents found. Tap <b>+ Add document</b> to scan or upload.</div>`;
+    // Render Document Cards + Secure Proxy Thumbnails
+    function renderDocuments() {
+      const grid = document.getElementById('docsGrid');
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      document.getElementById('clearSearchBtn').style.display = query ? 'flex' : 'none';
+
+      let filtered = state.documents;
+      if (state.selectedPileId) {
+        filtered = filtered.filter(d => (d.piles || []).includes(state.selectedPileId));
+        const pileObj = state.piles.find(p => p.id === state.selectedPileId);
+        document.getElementById('docsSectionTitle').textContent = pileObj ? pileObj.name : 'Filtered';
+      } else {
+        document.getElementById('docsSectionTitle').textContent = 'All Documents';
+      }
+
+      if (query) {
+        filtered = filtered.filter(d => {
+          const inTitle = (d.title || '').toLowerCase().includes(query);
+          const inText = (d.rawText || '').toLowerCase().includes(query);
+          const inFields = JSON.stringify(d.fields || {}).toLowerCase().includes(query);
+          return inTitle || inText || inFields;
+        });
+      }
+
+      document.getElementById('docsCount').textContent = `${filtered.length} item${filtered.length === 1 ? '' : 's'}`;
+      grid.innerHTML = '';
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px 16px;color:var(--text-secondary)">No documents found. Tap Scan or Upload to add one.</div>`;
         return;
       }
 
-      const groups = {};
       filtered.forEach(doc => {
-        const dt = new Date(doc.timestamp);
-        const label = isNaN(dt) ? 'Recent' : dt.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
-        if (!groups[label]) groups[label] = [];
-        groups[label].push(doc);
+        const isPdf = (doc.mimeType || '').includes('pdf');
+        const card = document.createElement('div');
+        card.className = 'doc-card';
+        card.onclick = () => openViewer(doc);
+
+        const cachedThumb = state.thumbCache[doc.fileId];
+        const thumbHtml = cachedThumb
+          ? `<img src="${cachedThumb}" alt="${escapeHtml(doc.title)}">`
+          : `<div class="thumb-placeholder" id="thumb-ph-${doc.fileId}">
+               <span class="material-icons-round">${isPdf ? 'picture_as_pdf' : 'image'}</span>
+               <span style="font-size:11px">Loading preview...</span>
+             </div>`;
+
+        card.innerHTML = `
+          <div class="doc-thumb-wrap" id="thumb-wrap-${doc.fileId}">
+            ${thumbHtml}
+            <span class="doc-type-pill">${isPdf ? 'PDF' : 'IMG'}</span>
+          </div>
+          <div class="doc-info">
+            <div class="doc-title">${escapeHtml(doc.title)}</div>
+            <div class="doc-meta">
+              <span>${escapeHtml(doc.docDate || doc.uploadDate)}</span>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+
+        if (!cachedThumb && doc.fileId) {
+          fetchPrivateThumbnail(doc);
+        }
       });
-
-      container.innerHTML = Object.entries(groups).map(([dateLabel, items]) => `
-        <div class="date-group">
-          <div class="date-header">
-            <span>${dateLabel}</span>
-            <span>${items.length} doc${items.length > 1 ? 's' : ''}</span>
-          </div>
-          <div class="doc-grid">
-            ${items.map(d => `
-              <div class="doc-card" onclick="openViewer('${d.id}')">
-                <div class="thumb-box">
-                  <img src="https://drive.google.com/thumbnail?id=${d.fileId}&sz=w500" loading="lazy" alt="">
-                </div>
-                <div class="doc-card-title">${escapeHtml(d.title)}</div>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-      `).join('');
     }
 
-    function handleSearch() {
-      const q = document.getElementById('searchInput').value.trim();
-      if (q) {
-        document.getElementById('homeView').style.display = 'none';
-        document.getElementById('docsView').style.display = 'block';
-      } else if (state.tab === 'home' && !state.filterPile) {
-        document.getElementById('homeView').style.display = 'block';
-        document.getElementById('docsView').style.display = 'none';
+    // Fetch thumbnail via authenticated Apps Script proxy
+    const pendingThumbs = new Set();
+    async function fetchPrivateThumbnail(doc) {
+      if (pendingThumbs.has(doc.fileId)) return;
+      pendingThumbs.add(doc.fileId);
+
+      try {
+        const res = await apiCall({ action: 'getThumbnail', fileId: doc.fileId });
+        const dataUrl = `data:${res.mimeType};base64,${res.base64}`;
+        state.thumbCache[doc.fileId] = dataUrl;
+        try {
+          localStorage.setItem('compile_thumb_cache', JSON.stringify(state.thumbCache));
+        } catch (e) { /* Ignore storage quota limits */ }
+
+        const wrap = document.getElementById(`thumb-wrap-${doc.fileId}`);
+        if (wrap) {
+          const isPdf = (doc.mimeType || '').includes('pdf');
+          wrap.innerHTML = `
+            <img src="${dataUrl}" alt="${escapeHtml(doc.title)}">
+            <span class="doc-type-pill">${isPdf ? 'PDF' : 'IMG'}</span>
+          `;
+        }
+      } catch (e) {
+        const ph = document.getElementById(`thumb-ph-${doc.fileId}`);
+        if (ph) {
+          const isPdf = (doc.mimeType || '').includes('pdf');
+          ph.innerHTML = `
+            <span class="material-icons-round">${isPdf ? 'picture_as_pdf' : 'description'}</span>
+            <span style="font-size:11px">${isPdf ? 'PDF Document' : 'Image'}</span>
+          `;
+        }
+      } finally {
+        pendingThumbs.delete(doc.fileId);
       }
-      renderDocsList();
     }
 
-    function switchTab(tab) {
-      state.tab = tab;
-      state.filterPile = null;
-      document.getElementById('filterBanner').style.display = 'none';
-      document.getElementById('navHome').classList.toggle('active', tab === 'home');
-      document.getElementById('navDocs').classList.toggle('active', tab === 'docs');
-      document.getElementById('homeView').style.display = tab === 'home' ? 'block' : 'none';
-      document.getElementById('docsView').style.display = tab === 'docs' ? 'block' : 'none';
-      renderDocsList();
-    }
-
-    // --- DOCUMENT VIEWER & SWIPE-UP DETAILS SHEET ---
-    function openViewer(docId) {
-      const doc = state.docs.find(d => d.id === docId);
-      if (!doc) return;
+    // Open Full-Screen Private Viewer (Renders PDF directly via PDF.js!)
+    async function openViewer(doc) {
       state.activeDoc = JSON.parse(JSON.stringify(doc));
-      state.docEditMode = false;
-
       document.getElementById('viewerTitle').textContent = doc.title;
-      document.getElementById('viewerExtLink').href = `https://drive.google.com/file/d/${doc.fileId}/view`;
-      document.getElementById('docFrame').src = `https://drive.google.com/file/d/${doc.fileId}/preview`;
-      document.getElementById('docEditBtn').textContent = 'Edit';
-      document.getElementById('detailsSheet').classList.remove('expanded');
       document.getElementById('viewerOverlay').classList.add('open');
-      renderSheetContent();
+      collapseDrawer();
+
+      // Populate Details Drawer
+      document.getElementById('editDocTitle').value = doc.title || '';
+      document.getElementById('editDocDate').value = doc.docDate || '';
+      renderDrawerPiles();
+      renderDrawerFields();
+
+      const canvasArea = document.getElementById('viewerCanvasArea');
+      canvasArea.innerHTML = `
+        <div class="viewer-loader" id="viewerLoader">
+          <div class="spinner"></div>
+          <div>Decrypting & loading document...</div>
+        </div>
+      `;
+
+      try {
+        const fileRes = await apiCall({ action: 'getFileData', fileId: doc.fileId });
+        canvasArea.innerHTML = '';
+
+        if (fileRes.mimeType === 'application/pdf') {
+          const raw = atob(fileRes.base64);
+          const uint8Array = new Uint8Array(raw.length);
+          for (let i = 0; i < raw.length; i++) uint8Array[i] = raw.charCodeAt(i);
+
+          const pdf = await pdfjsLib.getDocument({ data: uint8Array }).promise;
+          for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+            const page = await pdf.getPage(pageNum);
+            const scale = Math.min(2.0, (window.innerWidth - 24) / page.getViewport({ scale: 1 }).width * 1.5);
+            const viewport = page.getViewport({ scale });
+
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+            canvasArea.appendChild(canvas);
+
+            await page.render({ canvasContext: ctx, viewport }).promise;
+
+            // Also cache page 1 as a high-res thumbnail if missing!
+            if (pageNum === 1 && !state.thumbCache[doc.fileId]) {
+              state.thumbCache[doc.fileId] = canvas.toDataURL('image/jpeg', 0.7);
+              try { localStorage.setItem('compile_thumb_cache', JSON.stringify(state.thumbCache)); } catch (e) {}
+              renderDocuments();
+            }
+          }
+        } else {
+          const img = document.createElement('img');
+          img.src = `data:${fileRes.mimeType};base64,${fileRes.base64}`;
+          canvasArea.appendChild(img);
+        }
+      } catch (err) {
+        canvasArea.innerHTML = `<div class="viewer-loader" style="color:#F28B82">Failed to load file: ${escapeHtml(err.message)}</div>`;
+      }
     }
 
     function closeViewer() {
       document.getElementById('viewerOverlay').classList.remove('open');
-      document.getElementById('docFrame').src = '';
+      state.activeDoc = null;
     }
 
-    function collapseSheet() {
-      document.getElementById('detailsSheet').classList.remove('expanded');
+    function toggleDrawer() {
+      document.getElementById('detailsDrawer').classList.toggle('expanded');
+    }
+    function collapseDrawer() {
+      document.getElementById('detailsDrawer').classList.remove('expanded');
     }
 
-    function toggleDocEdit() {
-      if (state.docEditMode) {
-        saveDocEdits();
-      } else {
-        state.docEditMode = true;
-        document.getElementById('docEditBtn').textContent = 'Save';
-        document.getElementById('detailsSheet').classList.add('expanded');
-        renderSheetContent();
-      }
-    }
-
-    function renderSheetContent() {
-      const doc = state.activeDoc;
-      const box = document.getElementById('sheetContent');
-
-      if (!state.docEditMode) {
-        const allFields = [
-          ...Object.entries(doc.extracted).map(([k, v]) => ({ k, v, custom: false })),
-          ...Object.entries(doc.custom).map(([k, v]) => ({ k, v, custom: true }))
-        ];
-
-        const rowsHtml = allFields.length ? allFields.map(f => `
-          <div class="detail-row">
-            <div class="detail-k">${escapeHtml(f.k)}</div>
-            <div class="detail-v">${escapeHtml(String(f.v))}</div>
-            <button class="copy-icon-btn" onclick="copyText('${escapeAttr(String(f.v))}')">
-              <span class="material-icons-round" style="font-size:20px;">content_copy</span>
-            </button>
-          </div>
-        `).join('') : `<div style="color:var(--muted);padding:12px 0;font-size:14px;">No extracted fields. Tap <b>Edit</b> to add custom details.</div>`;
-
-        const pileBadges = doc.piles.map(name => {
-          const p = state.piles.find(x => x.name === name) || { icon: 'folder', color: '#8ab4f8' };
-          return `<div style="display:inline-flex;align-items:center;gap:8px;margin:6px 14px 6px 0;">
-            <span class="pile-ring" style="width:32px;height:32px;border-width:2px;border-color:${p.color};margin:0;">
-              <span class="material-icons-round" style="font-size:16px;">${p.icon}</span>
-            </span>
-            <span style="font-size:14px;">${escapeHtml(name)}</span>
-          </div>`;
-        }).join('');
-
-        const addedDate = new Date(doc.timestamp).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-
-        box.innerHTML = `
-          ${rowsHtml}
-          <div style="margin-top:20px;">
-            <div style="font-size:14px;font-weight:500;margin-bottom:8px;">Piles</div>
-            <div>${pileBadges}</div>
-          </div>
-          <div style="margin-top:22px;font-size:12px;color:var(--muted);">Added on ${addedDate}</div>
-        `;
-      } else {
-        const extInputs = Object.entries(doc.extracted).map(([k, v]) => `
-          <div class="detail-row">
-            <div class="detail-k">${escapeHtml(k)}</div>
-            <input class="edit-input" data-ext-key="${escapeAttr(k)}" value="${escapeAttr(String(v))}">
-          </div>
-        `).join('');
-
-        const custInputs = Object.entries(doc.custom).map(([k, v]) => `
-          <div class="detail-row">
-            <div class="detail-k">${escapeHtml(k)}</div>
-            <input class="edit-input" data-cust-key="${escapeAttr(k)}" value="${escapeAttr(String(v))}">
-            <button class="icon-btn" style="color:#f28b82;" onclick="deleteCustomKey('${escapeAttr(k)}')"><span class="material-icons-round">close</span></button>
-          </div>
-        `).join('');
-
-        const pileSelector = state.piles.map(p => {
-          const sel = doc.piles.includes(p.name);
-          return `<div class="tag-chip ${sel ? 'selected' : ''}" onclick="toggleDocPile('${escapeAttr(p.name)}')">
-            <span class="material-icons-round" style="font-size:16px;color:${p.color}">${p.icon}</span> ${escapeHtml(p.name)}
-          </div>`;
-        }).join('');
-
-        box.innerHTML = `
-          <div style="margin:10px 0 14px;">
-            <label style="font-size:12px;color:var(--muted);">Document Title</label>
-            <input id="editDocTitle" class="edit-input" style="margin-top:4px;" value="${escapeAttr(doc.title)}">
-          </div>
-          ${extInputs}
-          ${custInputs}
-          <div style="display:flex;gap:8px;margin-top:14px;">
-            <input id="newCustomKey" class="edit-input" placeholder="New field (e.g. PIN, Note)">
-            <input id="newCustomVal" class="edit-input" placeholder="Value">
-            <button class="outline-pill" onclick="appendCustomField()">+ Add</button>
-          </div>
-          <div style="margin-top:18px;">
-            <div style="font-size:13px;color:var(--muted);">Assigned Piles (tap to toggle)</div>
-            <div class="pile-chips-select">${pileSelector}</div>
-          </div>
-        `;
-      }
-    }
-
-    function appendCustomField() {
-      const k = document.getElementById('newCustomKey').value.trim();
-      const v = document.getElementById('newCustomVal').value.trim();
-      if (!k || !v) return;
-      syncInputsToActiveDoc();
-      state.activeDoc.custom[k] = v;
-      renderSheetContent();
-    }
-
-    function deleteCustomKey(k) {
-      syncInputsToActiveDoc();
-      delete state.activeDoc.custom[k];
-      renderSheetContent();
-    }
-
-    function toggleDocPile(pileName) {
-      syncInputsToActiveDoc();
-      const idx = state.activeDoc.piles.indexOf(pileName);
-      if (idx > -1) state.activeDoc.piles.splice(idx, 1);
-      else state.activeDoc.piles.push(pileName);
-      renderSheetContent();
-    }
-
-    function syncInputsToActiveDoc() {
-      const titleEl = document.getElementById('editDocTitle');
-      if (titleEl) state.activeDoc.title = titleEl.value;
-      document.querySelectorAll('[data-ext-key]').forEach(el => {
-        state.activeDoc.extracted[el.getAttribute('data-ext-key')] = el.value;
-      });
-      document.querySelectorAll('[data-cust-key]').forEach(el => {
-        state.activeDoc.custom[el.getAttribute('data-cust-key')] = el.value;
+    function renderDrawerPiles() {
+      const wrap = document.getElementById('editDocPiles');
+      wrap.innerHTML = '';
+      state.piles.forEach(p => {
+        const selected = (state.activeDoc.piles || []).includes(p.id);
+        const tag = document.createElement('div');
+        tag.className = 'pile-tag' + (selected ? ' selected' : '');
+        tag.innerHTML = `<span class="material-icons-round" style="font-size:16px">${p.icon}</span><span>${escapeHtml(p.name)}</span>`;
+        tag.onclick = () => {
+          const idx = state.activeDoc.piles.indexOf(p.id);
+          if (idx > -1) state.activeDoc.piles.splice(idx, 1);
+          else state.activeDoc.piles.push(p.id);
+          renderDrawerPiles();
+        };
+        wrap.appendChild(tag);
       });
     }
 
-    async function saveDocEdits() {
-      syncInputsToActiveDoc();
-      if (!state.activeDoc.piles.length) state.activeDoc.piles = ['Miscellaneous'];
+    function renderDrawerFields() {
+      const list = document.getElementById('extractedFieldsList');
+      list.innerHTML = '';
+      const fields = state.activeDoc.fields || {};
+      const keys = Object.keys(fields);
+
+      if (keys.length === 0) {
+        list.innerHTML = `<div style="font-size:13px;color:var(--text-secondary);padding:8px 0">No structured fields extracted.</div>`;
+        return;
+      }
+
+      keys.forEach(k => {
+        const val = fields[k];
+        if (!val) return;
+        const row = document.createElement('div');
+        row.className = 'field-row';
+        row.innerHTML = `
+          <div>
+            <div class="field-label">${escapeHtml(k)}</div>
+            <div class="field-val">${escapeHtml(String(val))}</div>
+          </div>
+          <button class="copy-chip" onclick="copyText('${escapeJs(String(val))}')">
+            <span class="material-icons-round" style="font-size:15px">content_copy</span> Copy
+          </button>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    async function saveDocChanges() {
+      if (!state.activeDoc) return;
+      state.activeDoc.title = document.getElementById('editDocTitle').value.trim();
+      state.activeDoc.docDate = document.getElementById('editDocDate').value;
+
+      showToast('Saving changes...');
       try {
-        showLoader('Saving changes...');
-        await callApi('updateDocumentMeta', {
-          docId: state.activeDoc.id,
-          title: state.activeDoc.title,
-          pilesArr: state.activeDoc.piles,
-          extractedObj: state.activeDoc.extracted,
-          customObj: state.activeDoc.custom
-        });
-        const idx = state.docs.findIndex(d => d.id === state.activeDoc.id);
-        if (idx > -1) state.docs[idx] = JSON.parse(JSON.stringify(state.activeDoc));
-        state.docEditMode = false;
-        document.getElementById('docEditBtn').textContent = 'Edit';
+        await apiCall({ action: 'updateDocument', document: state.activeDoc });
+        const idx = state.documents.findIndex(d => d.id === state.activeDoc.id);
+        if (idx > -1) state.documents[idx] = JSON.parse(JSON.stringify(state.activeDoc));
         document.getElementById('viewerTitle').textContent = state.activeDoc.title;
-        hideLoader();
-        renderSheetContent();
-        renderDocsList();
-        showToast('Saved');
+        renderPiles();
+        renderDocuments();
+        collapseDrawer();
+        showToast('Saved!');
       } catch (err) {
-        hideLoader();
-        alert(err.message);
+        showToast('Error: ' + err.message);
       }
     }
 
     async function deleteCurrentDoc() {
-      if (!confirm('Remove this document from ComPile?')) return;
+      if (!state.activeDoc || !confirm('Move this document to Google Drive Trash?')) return;
+      const id = state.activeDoc.id;
+      showToast('Deleting...');
       try {
-        showLoader('Removing...');
-        await callApi('deleteDocument', { docId: state.activeDoc.id });
-        state.docs = state.docs.filter(d => d.id !== state.activeDoc.id);
-        hideLoader();
+        await apiCall({ action: 'deleteDocument', id });
+        state.documents = state.documents.filter(d => d.id !== id);
         closeViewer();
-        renderDocsList();
-        showToast('Removed');
+        renderPiles();
+        renderDocuments();
+        showToast('Document deleted');
       } catch (err) {
-        hideLoader();
-        alert(err.message);
+        showToast('Error: ' + err.message);
       }
     }
 
-    function setupSheetSwipe() {
-      const handle = document.getElementById('sheetHandle');
-      const sheet = document.getElementById('detailsSheet');
-      let startY = 0;
-
-      handle.addEventListener('touchstart', e => { startY = e.touches[0].clientY; }, { passive: true });
-      handle.addEventListener('touchend', e => {
-        const deltaY = e.changedTouches[0].clientY - startY;
-        if (deltaY < -30) sheet.classList.add('expanded');
-        else if (deltaY > 30) sheet.classList.remove('expanded');
-        else sheet.classList.toggle('expanded');
-      });
-      handle.addEventListener('click', () => sheet.classList.toggle('expanded'));
-    }
-
-    // --- + ADD DOCUMENT FLYOUT & UPLOAD ---
-    function toggleFlyout() {
-      document.getElementById('flyoutMenu').classList.toggle('open');
-    }
-
-    function triggerInput(id) {
-      document.getElementById('flyoutMenu').classList.remove('open');
-      document.getElementById(id).click();
-    }
-
-    function handleFileUpload(input) {
-      const file = input.files[0];
+    // Handle Scan / File Upload
+    function handleFileSelect(event) {
+      const file = event.target.files[0];
       if (!file) return;
-      showLoader('Analyzing with Gemini...');
+      event.target.value = '';
+
+      showToast('Uploading & analyzing with Gemini...');
       const reader = new FileReader();
-      reader.onload = async function(e) {
+      reader.onload = async () => {
+        const base64Data = reader.result.split(',')[1];
         try {
-          const base64Data = e.target.result.split(',')[1];
-          const newDoc = await callApi('uploadAndProcessFile', {
-            base64Data,
+          const res = await apiCall({
+            action: 'uploadDocument',
             fileName: file.name,
-            mimeType: file.type
+            mimeType: file.type || 'application/pdf',
+            base64Data: base64Data,
+            pilesConfig: state.piles
           });
-          state.docs.unshift(newDoc);
-          input.value = '';
-          const fresh = await callApi('getAppData');
-          state.piles = fresh.piles;
-          hideLoader();
-          renderAll();
-          openViewer(newDoc.id);
-          showToast('Document added!');
+          state.documents.unshift(res.document);
+          renderPiles();
+          renderDocuments();
+          showToast('Saved to ' + res.document.piles.join(', '));
         } catch (err) {
-          hideLoader();
-          alert('Upload error: ' + err.message);
+          showToast('Upload failed: ' + err.message);
         }
       };
       reader.readAsDataURL(file);
     }
 
-    async function syncDriveIncoming() {
-      document.getElementById('flyoutMenu').classList.remove('open');
-      try {
-        showLoader('Checking Drive Incoming...');
-        const fresh = await callApi('processIncomingScans');
-        state.docs = fresh.docs || [];
-        state.piles = fresh.piles || [];
-        hideLoader();
-        renderAll();
-        showToast('Sync complete');
-      } catch (err) {
-        hideLoader();
-        alert(err.message);
-      }
-    }
-
-    // --- PILE EDITOR MODAL ---
-    function openPileModal(pile) {
-      state.editingPileOldName = pile ? pile.name : null;
-      state.selectedIcon = pile ? pile.icon : 'folder';
-      state.selectedColor = pile ? pile.color : '#8ab4f8';
-
+    // Pile Editor
+    function openPileEditor(pile = null) {
       document.getElementById('pileModalTitle').textContent = pile ? 'Edit Pile' : 'New Pile';
-      document.getElementById('pileNameInput').value = pile ? pile.name : '';
-      document.getElementById('pilePinnedInput').checked = pile ? pile.pinned : true;
-      document.getElementById('deletePileBtn').style.visibility = pile ? 'visible' : 'hidden';
-
-      renderPilePickers();
+      document.getElementById('pileEditId').value = pile ? pile.id : '';
+      document.getElementById('pileEditName').value = pile ? pile.name : '';
+      document.getElementById('pileEditIcon').value = pile ? pile.icon : 'folder';
+      document.getElementById('pileEditColor').value = pile ? pile.color : '#4285F4';
+      document.getElementById('pileEditFields').value = pile ? (pile.fields || []).join(', ') : '';
+      document.getElementById('deletePileBtn').style.display = pile ? 'block' : 'none';
       document.getElementById('pileModal').classList.add('open');
     }
-
-    function renderPilePickers() {
-      document.getElementById('colorPickerRow').innerHTML = COLORS.map(c =>
-        `<div class="pick-color ${c === state.selectedColor ? 'selected' : ''}" style="background:${c}" onclick="state.selectedColor='${c}';renderPilePickers()"></div>`
-      ).join('');
-
-      document.getElementById('iconPickerGrid').innerHTML = ICONS.map(ic =>
-        `<div class="pick-icon ${ic === state.selectedIcon ? 'selected' : ''}" onclick="state.selectedIcon='${ic}';renderPilePickers()">
-          <span class="material-icons-round">${ic}</span>
-        </div>`
-      ).join('');
-    }
-
     function closePileModal() {
       document.getElementById('pileModal').classList.remove('open');
     }
 
     async function savePile() {
-      const name = document.getElementById('pileNameInput').value.trim();
-      const pinned = document.getElementById('pilePinnedInput').checked;
-      if (!name) return;
+      const id = document.getElementById('pileEditId').value || ('pile_' + Date.now());
+      const name = document.getElementById('pileEditName').value.trim();
+      if (!name) return showToast('Pile name required');
+
+      const pileObj = {
+        id: id,
+        name: name,
+        icon: document.getElementById('pileEditIcon').value.trim() || 'folder',
+        color: document.getElementById('pileEditColor').value,
+        fields: document.getElementById('pileEditFields').value.split(',').map(s => s.trim()).filter(Boolean)
+      };
+
+      showToast('Saving Pile...');
       try {
-        showLoader('Saving Pile...');
-        const updatedPiles = await callApi('savePileConfig', {
-          oldName: state.editingPileOldName,
-          newName: name,
-          icon: state.selectedIcon,
-          color: state.selectedColor,
-          pinned
-        });
-        state.piles = updatedPiles;
+        await apiCall({ action: 'savePileConfig', pile: pileObj });
+        const idx = state.piles.findIndex(p => p.id === id);
+        if (idx > -1) state.piles[idx] = pileObj;
+        else state.piles.push(pileObj);
         closePileModal();
-        hideLoader();
-        renderAll();
+        renderPiles();
+        showToast('Pile saved');
       } catch (err) {
-        hideLoader();
-        alert(err.message);
+        showToast('Error: ' + err.message);
       }
     }
 
-    async function removePile() {
-      if (!confirm('Delete this Pile? Documents will remain intact.')) return;
+    async function deletePile() {
+      const pileId = document.getElementById('pileEditId').value;
+      if (!pileId || !confirm('Delete this Pile category? Documents will remain safe.')) return;
+      showToast('Deleting Pile...');
       try {
-        showLoader('Deleting Pile...');
-        const updatedPiles = await callApi('deletePileConfig', { pileName: state.editingPileOldName });
-        state.piles = updatedPiles;
+        await apiCall({ action: 'deletePileConfig', pileId });
+        state.piles = state.piles.filter(p => p.id !== pileId);
+        if (state.selectedPileId === pileId) state.selectedPileId = null;
         closePileModal();
-        hideLoader();
-        renderAll();
+        renderPiles();
+        renderDocuments();
+        showToast('Pile deleted');
       } catch (err) {
-        hideLoader();
-        alert(err.message);
+        showToast('Error: ' + err.message);
       }
     }
 
-    // --- UTILITIES ---
+    // Setup Modal
+    function openSetupModal() {
+      document.getElementById('apiUrlInput').value = state.apiUrl;
+      document.getElementById('passcodeInput').value = state.passcode;
+      document.getElementById('setupModal').classList.add('open');
+    }
+    function closeSetupModal() {
+      document.getElementById('setupModal').classList.remove('open');
+    }
+    function saveSetup() {
+      state.apiUrl = document.getElementById('apiUrlInput').value.trim();
+      state.passcode = document.getElementById('passcodeInput').value.trim();
+      localStorage.setItem('compile_api_url', state.apiUrl);
+      localStorage.setItem('compile_passcode', state.passcode);
+      closeSetupModal();
+      loadAppData();
+    }
+
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      renderDocuments();
+    }
+
     function copyText(text) {
       navigator.clipboard.writeText(text);
       showToast('Copied: ' + text);
     }
-    function showLoader(txt) { document.getElementById('loaderText').textContent = txt; document.getElementById('loader').style.display = 'flex'; }
-    function hideLoader() { document.getElementById('loader').style.display = 'none'; }
-    function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block'; setTimeout(() => t.style.display = 'none', 1800); }
-    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
-    function escapeAttr(s) { return String(s).replace(/'/g, "\'").replace(/"/g, '&quot;'); }
 
-    init();
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+    function escapeJs(str) {
+      return String(str).replace(/\/g, '\\').replace(/'/g, "\'");
+    }
   </script>
 </body>
 </html>
