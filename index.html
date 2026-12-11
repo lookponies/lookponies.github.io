@@ -1,15 +1,53 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="h-full dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Gemini Web App Gallery</title>
+    <title>My Shameless Vibe-Coded Web App Gallery</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Space Grotesk & VT323 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        mac: {
+                            base: '#1a1a1a',
+                            panel: '#2d2d2d',
+                            window: '#2d2d2d',
+                            header: '#353846',
+                            borderDark: '#000000',
+                            borderLight: '#5a5a5a',
+                            accent: '#5c6bc0',
+                            accentHover: '#7986cb',
+                            text: '#e0e0e0',
+                            textMuted: '#a0a0a0'
+                        }
+                    },
+                    fontFamily: {
+                        retro: ['"VT323"', 'monospace'],
+                        sans: ['"Space Grotesk"', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
     <style>
+        /* Modern 90s Dark Classic Mac OS Style Sheet */
         :root {
             --bg-color: #1a1a1a;
             --desktop-pattern: #262626;
             --mac-grey: #2d2d2d;
-            --mac-border: #4a4a4a;
+            --mac-border: #000000;
             --mac-border-light: #5a5a5a;
             --text-main: #e0e0e0;
             --text-muted: #a0a0a0;
@@ -18,117 +56,100 @@
             --window-stripe: #3a3a3a;
         }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
         body {
             background-color: var(--bg-color);
             background-image: radial-gradient(var(--desktop-pattern) 15%, transparent 16%);
             background-size: 16px 16px;
             color: var(--text-main);
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            padding: 3.5rem 1rem 2rem 1rem;
+            font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+            user-select: none;
+            min-height: 100vh;
         }
 
-        .top-menu-bar {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 28px;
-            background: var(--mac-grey);
-            border-bottom: 2px solid #000;
-            display: flex;
-            align-items: center;
-            padding: 0 1rem;
-            font-size: 0.85rem;
-            font-weight: bold;
-            z-index: 1000;
-        }
-
-        .top-menu-bar span { margin-right: 1.5rem; }
-
-        header {
-            max-width: 1100px;
-            margin: 1rem auto 2.5rem auto;
-            background: var(--mac-grey);
-            border: 2px solid #000;
-            box-shadow: 4px 4px 0px #000;
-            padding: 1.5rem;
-        }
-
-        header h1 { font-size: 2rem; margin-bottom: 0.5rem; }
-        header p { color: var(--text-muted); }
-
-        .gallery-grid {
-            max-width: 1100px;
-            margin: 0 auto;
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-            gap: 2.5rem;
-        }
-
+        /* Classic System 7 Window Components */
         .app-window {
             background: var(--mac-grey);
             border: 2px solid #000;
             box-shadow: 6px 6px 0px #000;
-            display: flex;
-            flex-direction: column;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .app-window:hover {
+            box-shadow: 8px 8px 0px #000;
         }
 
         .window-title-bar {
-            height: 24px;
+            height: 28px;
             background: var(--mac-grey);
             border-bottom: 2px solid #000;
             display: flex;
             align-items: center;
             justify-content: center;
             position: relative;
+            padding: 0 32px;
         }
 
         .window-stripes {
             position: absolute;
-            left: 30px;
-            right: 30px;
+            left: 32px;
+            right: 32px;
             height: 10px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
+            pointer-events: none;
         }
 
-        .window-stripes div { height: 2px; background: var(--window-stripe); }
+        .window-stripes div {
+            height: 2px;
+            background: var(--window-stripe);
+        }
 
         .window-title {
             background: var(--mac-grey);
             padding: 0 10px;
             font-size: 0.85rem;
             font-weight: bold;
+            font-family: monospace;
             z-index: 2;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 70%;
         }
 
         .close-box, .zoom-box {
-            width: 14px;
-            height: 14px;
+            width: 16px;
+            height: 16px;
             border: 2px solid #000;
             background: var(--mac-grey);
             position: absolute;
             z-index: 3;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 9px;
+            font-weight: bold;
+            transition: background-color 0.1s;
+        }
+        .close-box:hover, .zoom-box:hover {
+            background: var(--accent);
+            color: #fff;
         }
         .close-box { left: 6px; }
         .zoom-box { right: 6px; }
 
         .thumbnail-container {
             width: 100%;
-            height: 170px;
+            height: 160px;
             background: #111;
             display: flex;
             align-items: center;
             justify-content: center;
             border-bottom: 2px solid #000;
             position: relative;
+            overflow: hidden;
+            transition: all 0.2s ease-in-out;
         }
 
         .thumbnail-container img {
@@ -137,35 +158,9 @@
             object-fit: cover;
         }
 
-        .placeholder-indicator {
-            position: absolute;
-            color: #555;
-            font-family: monospace;
-            font-size: 0.75rem;
-            border: 1px dashed #444;
-            padding: 0.5rem;
-        }
-
-        .window-body {
-            padding: 1.25rem;
-            flex-grow: 1;
-            display: flex;
-            flex-direction: column;
-            border-top: 1px solid var(--mac-border-light);
-        }
-
-        .window-body h3 { margin-bottom: 0.5rem; }
-
-        .window-body p {
-            font-size: 0.9rem;
-            color: var(--text-muted);
-            line-height: 1.4;
-            margin-bottom: 1.5rem;
-            flex-grow: 1;
-        }
-
         .launch-btn {
             display: inline-block;
+            width: 100%;
             text-align: center;
             background-color: var(--mac-grey);
             color: var(--text-main);
@@ -175,6 +170,7 @@
             text-decoration: none;
             font-weight: bold;
             transition: all 0.1s ease;
+            font-family: monospace;
         }
 
         .launch-btn:hover {
@@ -183,64 +179,593 @@
             transform: translate(1px, 1px);
             box-shadow: 1px 1px 0px #000;
         }
+
+        /* Tactile Retro Button */
+        .retro-btn {
+            background: linear-gradient(180deg, #3a3d4c 0%, #2a2c38 100%);
+            border: 2px solid #000;
+            box-shadow: 2px 2px 0px #000;
+            transition: all 0.05s ease;
+        }
+        .retro-btn:hover {
+            background: linear-gradient(180deg, #444859 0%, #323544 100%);
+        }
+        .retro-btn:active {
+            transform: translate(1px, 1px);
+            box-shadow: 1px 1px 0px #000;
+        }
+
+        /* Admin visibility toggles */
+        .admin-only { display: none !important; }
+        body.is-admin .admin-only { display: flex !important; }
+
+        /* Card Condensed Toggle State */
+        .app-window.condensed .thumbnail-container {
+            height: 0px !important;
+            border-bottom: none !important;
+        }
+        .app-window.condensed .card-desc {
+            display: -webkit-box;
+            -webkit-line-clamp: 1;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            margin-bottom: 0.75rem !important;
+        }
     </style>
 </head>
-<body>
+<body class="flex flex-col justify-between selection:bg-indigo-500 selection:text-white">
 
-    <div class="top-menu-bar">
-        <span></span>
-        <span>File</span>
-        <span>Edit</span>
-        <span>View</span>
-        <span>Special</span>
+    <!-- TOP MAC SYSTEM MENU BAR -->
+    <div class="fixed top-0 left-0 right-0 h-8 bg-mac-panel border-b-2 border-black flex items-center justify-between px-3 text-xs font-bold z-50 select-none">
+        <div class="flex items-center space-x-4">
+            <div class="relative group">
+                <button id="geminiLogoBtn" onclick="toggleMenu('appleMenu')" class="flex items-center space-x-1.5 font-bold px-1.5 py-0.5 rounded hover:bg-zinc-700/60 text-indigo-300">
+                    <span class="text-sm"></span>
+                    <span class="tracking-wider font-mono">Gallery</span>
+                </button>
+                <!-- Menu Dropdown -->
+                <div id="appleMenu" class="hidden absolute left-0 top-full mt-1 w-52 bg-mac-panel border-2 border-black shadow-2xl z-50 py-1 text-xs font-sans">
+                    <button onclick="openModal('publicAboutModal')" class="w-full text-left px-3 py-1.5 hover:bg-indigo-600 hover:text-white flex items-center space-x-2">
+                        <i class="fa-solid fa-circle-info text-cyan-400 w-4"></i>
+                        <span>About Gallery</span>
+                    </button>
+                    <!-- Admin Options -->
+                    <button onclick="openModal('addAppModal')" class="admin-only w-full text-left px-3 py-1.5 hover:bg-indigo-600 hover:text-white items-center space-x-2 text-emerald-300">
+                        <i class="fa-solid fa-plus-circle w-4"></i>
+                        <span>Register App Card</span>
+                    </button>
+                    <button onclick="openModal('aboutModal')" class="admin-only w-full text-left px-3 py-1.5 hover:bg-indigo-600 hover:text-white items-center space-x-2 text-amber-300">
+                        <i class="fa-solid fa-book-bookmark w-4"></i>
+                        <span>Deploy Guide</span>
+                    </button>
+                    <div class="border-t border-zinc-700 my-1"></div>
+                    <button onclick="promptAdminLogin()" class="w-full text-left px-3 py-1.5 hover:bg-indigo-600 hover:text-white flex items-center space-x-2 text-zinc-400">
+                        <i class="fa-solid fa-lock text-amber-400 w-4"></i>
+                        <span id="adminMenuText">Owner Login</span>
+                    </button>
+                </div>
+            </div>
+
+            <span class="hidden sm:inline text-zinc-400">File</span>
+            <span class="hidden sm:inline text-zinc-400">Edit</span>
+            <span class="hidden sm:inline text-zinc-400">View</span>
+            <span class="hidden sm:inline text-zinc-400">Special</span>
+            
+            <!-- Admin Active Indicator -->
+            <span id="adminStatusBadge" class="hidden px-2 py-0.5 text-[10px] bg-amber-950 text-amber-300 border border-amber-700 font-mono font-bold animate-pulse">
+                ⚡ OWNER ACTIVE
+            </span>
+        </div>
+
+        <!-- Retro Clock -->
+        <div class="bg-black/50 px-2.5 py-0.5 border border-zinc-800 font-retro text-amber-400 text-sm tracking-widest" id="macClock">
+            12:00:00 PM
+        </div>
     </div>
 
-    <header>
-        <h1>My Shameless Vibe-Coded Web App Gallery<p>for Personal Use & Posterity</h1>
-        <p>(plz do not judge me i mean some of them are kind of cool right?)</p>
-    </header>
+    <!-- MAIN CONTENT WRAPPER -->
+    <div class="pt-12 pb-8 px-4 max-w-6xl mx-auto w-full space-y-6 flex-1">
 
-    <main class="gallery-grid">
+        <!-- HEADER BANNER -->
+        <header class="bg-mac-panel border-2 border-black shadow-[4px_4px_0px_#000] p-5 sm:p-6 relative">
+            <h1 class="text-xl sm:text-2xl md:text-3xl font-bold font-sans text-white tracking-tight">
+                My Shameless Vibe-Coded Web App Gallery
+                <span class="block sm:inline text-indigo-300 text-base sm:text-xl font-normal mt-1 sm:mt-0">for Personal Use & Posterity</span>
+            </h1>
+            <p class="text-xs sm:text-sm text-mac-textMuted mt-1.5 font-sans">
+                (plz do not judge me i mean some of them are kind of cool right?)
+            </p>
+        </header>
 
-        <!-- CARD 1 -->
-        <div class="app-window">
-            <div class="window-title-bar">
-                <div class="close-box"></div>
-                <div class="window-stripes"><div></div><div></div><div></div></div>
-                <div class="window-title">p2_usagemodes.html</div>
-                <div class="zoom-box"></div>
+        <!-- TOOLBAR & SORT/SEARCH CONTROLS -->
+        <div class="bg-mac-panel border-2 border-black shadow-[4px_4px_0px_#000] p-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <!-- Search Field -->
+            <div class="relative flex-1 max-w-md">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 text-xs"></i>
+                <input type="text" id="searchInput" onkeyup="renderGallery()" placeholder="Search apps..." 
+                    class="w-full bg-black/60 border border-zinc-700 pl-9 pr-8 py-1.5 text-xs font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500">
+                <button onclick="clearSearch()" id="clearSearchBtn" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white text-xs">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
             </div>
-            <div class="thumbnail-container">
-                <img src="https://picsum.photos" alt="Preview">
-                <div class="placeholder-indicator">[ IMAGE URL HERE ]</div>
-            </div>
-            <div class="window-body">
-                <h3>Polestar 2 Interactive Usage Mode Explorer</h3>
-                <p>[description]</p>
-                <a href="p2_usagemodes.html" class="launch-btn">Open Application</a>
+
+            <!-- Sort Options -->
+            <div class="flex items-center space-x-2 text-xs font-mono">
+                <span class="text-zinc-400 text-[11px] uppercase tracking-wider whitespace-nowrap"><i class="fa-solid fa-sort mr-1"></i>Sort By:</span>
+                <select id="sortSelect" onchange="renderGallery()" class="bg-black/60 border border-zinc-700 text-white py-1.5 px-2 text-xs font-mono focus:outline-none focus:border-indigo-500">
+                    <option value="pinned">Pinned First</option>
+                    <option value="alpha">Alphabetical (A-Z)</option>
+                    <option value="alpha-desc">Alphabetical (Z-A)</option>
+                    <option value="recent">Recently Used</option>
+                    <option value="custom">Default Order</option>
+                </select>
+
+                <!-- Admin Action Button -->
+                <button onclick="openModal('addAppModal')" class="admin-only retro-btn px-2.5 py-1 text-xs font-mono text-emerald-300 items-center space-x-1">
+                    <i class="fa-solid fa-plus-circle"></i>
+                    <span>Add</span>
+                </button>
             </div>
         </div>
 
-        <!-- CARD 2 -->
-        <div class="app-window">
-            <div class="window-title-bar">
-                <div class="close-box"></div>
-                <div class="window-stripes"><div></div><div></div><div></div></div>
-                <div class="window-title">compile.html</div>
-                <div class="zoom-box"></div>
-            </div>
-            <div class="thumbnail-container">
-                <img src="https://picsum.photos" alt="Preview">
-                <div class="placeholder-indicator">[ IMAGE URL HERE ]</div>
-            </div>
-            <div class="window-body">
-                <h3>ComPile</h3>
-                <p>AI-powered document scanner to transform random paperwork into neatly sorted digital "Piles".</p>
-                <a href="compile.html" class="launch-btn">Open Application</a>
-            </div>
+        <!-- GALLERY GRID CONTAINER -->
+        <main class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="galleryGrid">
+            <!-- Dynamic Cards Rendered via JS -->
+        </main>
+
+        <!-- EMPTY STATE -->
+        <div id="noResults" class="hidden bg-mac-panel border-2 border-black p-8 text-center space-y-3">
+            <i class="fa-solid fa-folder-open text-4xl text-zinc-600"></i>
+            <h3 class="text-base font-mono font-bold text-zinc-300">No Web Apps Found</h3>
+            <p class="text-xs text-zinc-400 max-w-md mx-auto">
+                No apps match your search filter. Try clearing your search terms or add a new app card!
+            </p>
+            <button onclick="clearSearch()" class="retro-btn px-4 py-1.5 text-xs font-mono text-white inline-block mt-2">
+                Reset Search
+            </button>
         </div>
 
-    </main>
+    </div>
 
+    <!-- DESKTOP FOOTER -->
+    <footer class="bg-mac-panel border-t-2 border-black py-2 px-4 text-xs font-mono text-zinc-400 flex flex-col sm:flex-row items-center justify-between gap-2 z-30">
+        <div class="flex items-center space-x-2">
+            <span class="text-amber-400"></span>
+            <span>Gemini Mini-App Gallery</span>
+        </div>
+        <div class="flex items-center space-x-3 text-[11px]">
+            <button onclick="openModal('publicAboutModal')" class="hover:text-cyan-300 underline">About</button>
+            <span class="admin-only">|</span>
+            <button onclick="openModal('addAppModal')" class="admin-only hover:text-emerald-300 underline">Register App</button>
+            <span>|</span>
+            <button onclick="promptAdminLogin()" class="hover:text-amber-300 text-zinc-500 flex items-center gap-1">
+                <i id="footerLockIcon" class="fa-solid fa-lock text-[10px]"></i>
+                <span id="footerAdminLabel">Owner Access</span>
+            </button>
+        </div>
+    </footer>
+
+    <!-- PUBLIC ABOUT MODAL -->
+    <div id="publicAboutModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-mac-panel border-2 border-black w-full max-w-lg shadow-[8px_8px_0px_#000]">
+            <div class="bg-mac-header px-3 py-2 border-b-2 border-black flex items-center justify-between">
+                <span class="font-mono text-xs font-bold text-white">About Gallery</span>
+                <button onclick="closeModal('publicAboutModal')" class="text-zinc-400 hover:text-white">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-3 text-xs text-zinc-300 leading-relaxed font-sans">
+                <h3 class="font-bold text-sm text-white font-mono">My Shameless Vibe-Coded Web App Gallery</h3>
+                <p>A curated collection of lightweight single-file HTML applications generated with Gemini AI.</p>
+                <p class="text-zinc-400">Click any app's "Open Application" button to launch it in a new window, or click the top-right square on any card to collapse or expand its preview.</p>
+                <div class="flex justify-end pt-3 border-t border-zinc-700">
+                    <button onclick="closeModal('publicAboutModal')" class="retro-btn px-4 py-1 text-xs font-mono text-white">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- OWNER / ADMIN DEPLOY GUIDE MODAL -->
+    <div id="aboutModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-mac-panel border-2 border-black w-full max-w-xl max-h-[90vh] overflow-y-auto shadow-[8px_8px_0px_#000]">
+            <div class="bg-mac-header px-3 py-2 border-b-2 border-black flex items-center justify-between">
+                <span class="font-mono text-xs font-bold text-white flex items-center gap-1.5">
+                    <i class="fa-solid fa-book-bookmark text-amber-400"></i>
+                    <span>GitHub Pages Deploy Guide</span>
+                </span>
+                <button onclick="closeModal('aboutModal')" class="text-zinc-400 hover:text-white">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4 font-mono text-xs text-zinc-300">
+                <div class="bg-black/40 border border-zinc-700 p-3 rounded text-[11px] space-y-2">
+                    <h4 class="text-amber-300 font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-rocket"></i> Adding a New Mini-App
+                    </h4>
+                    <ol class="list-decimal list-inside space-y-1 text-zinc-300 leading-relaxed">
+                        <li>Save your single-file HTML app directly into the root folder of your GitHub repository (e.g., <code class="text-indigo-300">todo.html</code>).</li>
+                        <li>Click <span class="text-emerald-300 font-bold">Register App Card</span> in the top menu to add it to your local gallery browser state.</li>
+                        <li>To make it permanent for visitors, copy an existing <code class="text-indigo-300">&lt;div class="app-window"&gt;</code> card block in <code class="text-indigo-300">index.html</code> with your app details.</li>
+                    </ol>
+                </div>
+
+                <div class="bg-black/40 border border-zinc-700 p-3 rounded text-[11px] space-y-2">
+                    <h4 class="text-cyan-300 font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Live Updating & Hosting
+                    </h4>
+                    <p class="text-zinc-300 leading-relaxed">
+                        Changes pushed to GitHub Pages deploy automatically within 1–2 minutes. Child apps are available via standard direct paths (e.g., <code class="text-indigo-300">https://yourusername.github.io/todo.html</code>).
+                    </p>
+                </div>
+
+                <div class="flex justify-end pt-2 border-t border-zinc-700">
+                    <button onclick="closeModal('aboutModal')" class="retro-btn px-4 py-1 text-white font-bold">Close Guide</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- OWNER AUTHENTICATION MODAL -->
+    <div id="adminAuthModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-mac-panel border-2 border-black w-full max-w-sm shadow-[8px_8px_0px_#000]">
+            <div class="bg-mac-header px-3 py-2 border-b-2 border-black flex items-center justify-between">
+                <span class="font-mono text-xs font-bold text-white">Owner Access</span>
+                <button onclick="closeModal('adminAuthModal')" class="text-zinc-400 hover:text-white">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="handleAdminAuth(event)" class="p-5 space-y-4 font-mono text-xs">
+                <p class="text-zinc-300">Enter passcode to unlock owner tools (Default: <code class="text-amber-400">1998</code>)</p>
+                <input type="password" id="adminPinInput" autofocus required placeholder="Enter PIN..." class="w-full bg-black/60 p-2 text-white border border-zinc-700 focus:border-amber-500 text-center tracking-widest text-base">
+                <div id="adminAuthError" class="hidden text-rose-400 text-[11px] font-bold text-center">Incorrect passcode.</div>
+                <div class="flex justify-end space-x-2 pt-2 border-t border-zinc-700">
+                    <button type="button" onclick="closeModal('adminAuthModal')" class="retro-btn px-3 py-1 text-zinc-300">Cancel</button>
+                    <button type="submit" class="retro-btn px-4 py-1 text-white font-bold">Unlock</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ADD NEW APP WIZARD MODAL -->
+    <div id="addAppModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-mac-panel border-2 border-black w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-[8px_8px_0px_#000]">
+            <div class="bg-mac-header px-3 py-2 border-b-2 border-black flex items-center justify-between">
+                <span class="font-mono text-xs font-bold text-white">Register New App</span>
+                <button onclick="closeModal('addAppModal')" class="text-zinc-400 hover:text-white">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="handleAddNewApp(event)" class="p-5 space-y-4 font-mono text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-zinc-300 mb-1">App Title *</label>
+                        <input type="text" id="newTitle" required placeholder="e.g. Financial Calculator" class="w-full bg-black/60 p-2 text-white border border-zinc-700">
+                    </div>
+                    <div>
+                        <label class="block text-zinc-300 mb-1">HTML Filename *</label>
+                        <input type="text" id="newFilename" required placeholder="e.g. calculator.html" class="w-full bg-black/60 p-2 text-white border border-zinc-700">
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="block text-zinc-300">Description *</label>
+                        <button type="button" onclick="copyAiPrompt()" class="text-[10px] text-indigo-300 hover:text-white bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 px-2 py-0.5 rounded flex items-center gap-1 transition-colors">
+                            <i class="fa-regular fa-copy text-[10px]"></i>
+                            <span id="copyPromptText">Copy AI Prompt</span>
+                        </button>
+                    </div>
+                    <textarea id="newDesc" required rows="2" placeholder="Brief explanation of app..." class="w-full bg-black/60 p-2 text-white border border-zinc-700"></textarea>
+                    <p class="text-[10px] text-zinc-400 mt-1">
+                        <i class="fa-solid fa-lightbulb text-amber-400 mr-1"></i>Prompt preview: <span class="italic text-zinc-300">"Write a concise 1-2 sentence description for this web app to display on its gallery card. Keep it clear, engaging, and under 25 words."</span>
+                    </p>
+                </div>
+                <div>
+                    <label class="block text-zinc-300 mb-1">Image Thumbnail URL (Optional)</label>
+                    <input type="text" id="newImage" placeholder="e.g. https://picsum.photos/600/300" class="w-full bg-black/60 p-2 text-white border border-zinc-700">
+                </div>
+                <div class="flex justify-end space-x-2 pt-3 border-t border-zinc-700">
+                    <button type="button" onclick="closeModal('addAppModal')" class="retro-btn px-4 py-1 text-zinc-300">Close</button>
+                    <button type="submit" class="retro-btn px-4 py-1 text-emerald-400 font-bold">Add Card</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // INITIAL DATA REPOSITORY
+        const initialApps = [
+            {
+                id: 'p2_usagemodes',
+                filename: 'p2_usagemodes.html',
+                title: 'Polestar 2 Interactive Usage Mode Explorer',
+                desc: 'Interactive breakdown and system visualizer for Polestar 2 EV driving modes and settings.',
+                image: 'https://picsum.photos/seed/polestar/600/300',
+                dateAdded: 1700000000000
+            },
+            {
+                id: 'compile',
+                filename: 'compile.html',
+                title: 'ComPile',
+                desc: 'AI-powered document scanner to transform random paperwork into neatly sorted digital "Piles".',
+                image: 'https://picsum.photos/seed/calc/600/300',
+                dateAdded: 1700000001000
+            },
+        ];
+
+        // LOCAL STORAGE STATE MANAGEMENT
+        let appsList = JSON.parse(localStorage.getItem('gemini_apps_data')) || initialApps;
+        let pinnedAppIds = JSON.parse(localStorage.getItem('gemini_pinned_apps')) || ['p2_usagemodes'];
+        let condensedAppIds = JSON.parse(localStorage.getItem('gemini_condensed_apps')) || [];
+        let appUsageHistory = JSON.parse(localStorage.getItem('gemini_usage_history')) || {};
+        
+        const ADMIN_PIN = "0525";
+        let isAdmin = false;
+
+        // RENDER GALLERY CARDS
+        function renderGallery() {
+            const container = document.getElementById('galleryGrid');
+            const searchInput = document.getElementById('searchInput');
+            const sortSelect = document.getElementById('sortSelect');
+            const clearBtn = document.getElementById('clearSearchBtn');
+
+            const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
+            const sortBy = sortSelect ? sortSelect.value : 'pinned';
+
+            if (clearBtn) {
+                if (query.length > 0) clearBtn.classList.remove('hidden');
+                else clearBtn.classList.add('hidden');
+            }
+
+            // Filter
+            let filtered = appsList.filter(app => {
+                return app.title.toLowerCase().includes(query) || 
+                       app.filename.toLowerCase().includes(query) || 
+                       app.desc.toLowerCase().includes(query);
+            });
+
+            // Sort
+            filtered.sort((a, b) => {
+                const isAPinned = pinnedAppIds.includes(a.id);
+                const isBPinned = pinnedAppIds.includes(b.id);
+
+                if (sortBy === 'pinned') {
+                    if (isAPinned && !isBPinned) return -1;
+                    if (!isAPinned && isBPinned) return 1;
+                    return a.title.localeCompare(b.title);
+                } else if (sortBy === 'alpha') {
+                    return a.title.localeCompare(b.title);
+                } else if (sortBy === 'alpha-desc') {
+                    return b.title.localeCompare(a.title);
+                } else if (sortBy === 'recent') {
+                    const timeA = appUsageHistory[a.id] || 0;
+                    const timeB = appUsageHistory[b.id] || 0;
+                    return timeB - timeA;
+                } else {
+                    return 0; // Default order
+                }
+            });
+
+            // Render
+            container.innerHTML = '';
+
+            if (filtered.length === 0) {
+                document.getElementById('noResults').classList.remove('hidden');
+                return;
+            } else {
+                document.getElementById('noResults').classList.add('hidden');
+            }
+
+            filtered.forEach(app => {
+                const isPinned = pinnedAppIds.includes(app.id);
+                const isCondensed = condensedAppIds.includes(app.id);
+
+                const cardHTML = `
+                    <div class="app-window ${isCondensed ? 'condensed' : ''}" id="card-${app.id}">
+                        <div class="window-title-bar">
+                            <div class="close-box" onclick="togglePinApp('${app.id}')" title="${isPinned ? 'Unpin App' : 'Pin to Top'}">
+                                <i class="fa-solid fa-star ${isPinned ? 'text-amber-400' : 'text-zinc-600'} text-[9px]"></i>
+                            </div>
+                            <div class="window-stripes"><div></div><div></div><div></div></div>
+                            <div class="window-title">${app.filename}</div>
+                            <div class="zoom-box" onclick="toggleCondensedCard('${app.id}')" title="Collapse/Expand Card">
+                                ${isCondensed ? '+' : '−'}
+                            </div>
+                        </div>
+                        <div class="thumbnail-container">
+                            <img src="${app.image}" alt="${app.title} Preview" onerror="this.src='https://placehold.co/600x300/1f2937/9ca3af?text=Preview+Unavailable'">
+                        </div>
+                        <div class="p-4 flex flex-col justify-between flex-1 border-t border-zinc-700">
+                            <div>
+                                <div class="flex items-start justify-between gap-2 mb-1.5">
+                                    <h3 class="text-base font-bold font-sans text-white leading-snug">${app.title}</h3>
+                                    <button onclick="togglePinApp('${app.id}')" class="text-zinc-500 hover:text-amber-400 transition-colors p-0.5">
+                                        <i class="fa-solid fa-star ${isPinned ? 'text-amber-400' : 'text-zinc-600'} text-xs"></i>
+                                    </button>
+                                </div>
+                                <p class="card-desc text-xs text-mac-textMuted line-clamp-2 mb-4 leading-relaxed font-sans">${app.desc}</p>
+                            </div>
+                            <div>
+                                <a href="${app.filename}" target="_blank" onclick="trackLaunch('${app.id}')" class="launch-btn">
+                                    Open Application
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.insertAdjacentHTML('beforeend', cardHTML);
+            });
+        }
+
+        // TOGGLE PIN/STAR APP
+        function togglePinApp(appId) {
+            if (pinnedAppIds.includes(appId)) {
+                pinnedAppIds = pinnedAppIds.filter(id => id !== appId);
+            } else {
+                pinnedAppIds.push(appId);
+            }
+            localStorage.setItem('gemini_pinned_apps', JSON.stringify(pinnedAppIds));
+            renderGallery();
+        }
+
+        // TOGGLE EXPAND/COLLAPSE CARD
+        function toggleCondensedCard(appId) {
+            if (condensedAppIds.includes(appId)) {
+                condensedAppIds = condensedAppIds.filter(id => id !== appId);
+            } else {
+                condensedAppIds.push(appId);
+            }
+            localStorage.setItem('gemini_condensed_apps', JSON.stringify(condensedAppIds));
+            renderGallery();
+        }
+
+        // TRACK RECENT LAUNCH
+        function trackLaunch(appId) {
+            appUsageHistory[appId] = Date.now();
+            localStorage.setItem('gemini_usage_history', JSON.stringify(appUsageHistory));
+        }
+
+        function clearSearch() {
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput) searchInput.value = '';
+            renderGallery();
+        }
+
+        // CLOCK
+        function updateClock() {
+            const now = new Date();
+            let hours = now.getHours();
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            hours = hours % 12 || 12;
+            const strTime = `${hours}:${minutes}:${seconds} ${ampm}`;
+            const clockEl = document.getElementById('macClock');
+            if (clockEl) clockEl.innerText = strTime;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // OWNER / ADMIN FUNCTIONS
+        function checkAdminState() {
+            const isSessionAdmin = sessionStorage.getItem('gemini_admin_unlocked') === 'true';
+            if (isSessionAdmin) unlockAdminMode(false);
+            else lockAdminMode(false);
+        }
+
+        function promptAdminLogin() {
+            if (isAdmin) lockAdminMode(true);
+            else openModal('adminAuthModal');
+        }
+
+        function handleAdminAuth(e) {
+            e.preventDefault();
+            const pin = document.getElementById('adminPinInput').value;
+            if (pin === ADMIN_PIN) {
+                closeModal('adminAuthModal');
+                unlockAdminMode(true);
+            } else {
+                document.getElementById('adminAuthError').classList.remove('hidden');
+            }
+        }
+
+        function unlockAdminMode(notify = true) {
+            isAdmin = true;
+            sessionStorage.setItem('gemini_admin_unlocked', 'true');
+            document.body.classList.add('is-admin');
+            document.getElementById('adminStatusBadge').classList.remove('hidden');
+            document.getElementById('adminMenuText').innerText = 'Lock Owner Access';
+            document.getElementById('footerAdminLabel').innerText = 'Owner (Unlocked)';
+            document.getElementById('footerLockIcon').className = 'fa-solid fa-lock-open text-emerald-400 text-[10px]';
+        }
+
+        function lockAdminMode(notify = true) {
+            isAdmin = false;
+            sessionStorage.removeItem('gemini_admin_unlocked');
+            document.body.classList.remove('is-admin');
+            document.getElementById('adminStatusBadge').classList.add('hidden');
+            document.getElementById('adminMenuText').innerText = 'Owner Login';
+            document.getElementById('footerAdminLabel').innerText = 'Owner Access';
+            document.getElementById('footerLockIcon').className = 'fa-solid fa-lock text-[10px]';
+        }
+
+        function handleAddNewApp(e) {
+            e.preventDefault();
+            const title = document.getElementById('newTitle').value;
+            const filename = document.getElementById('newFilename').value;
+            const desc = document.getElementById('newDesc').value;
+            const image = document.getElementById('newImage').value || `https://picsum.photos/seed/${Date.now()}/600/300`;
+
+            const newApp = {
+                id: filename.replace('.html', '').toLowerCase() + '_' + Date.now().toString().slice(-4),
+                filename: filename,
+                title: title,
+                desc: desc,
+                image: image,
+                dateAdded: Date.now()
+            };
+
+            appsList.unshift(newApp);
+            localStorage.setItem('gemini_apps_data', JSON.stringify(appsList));
+            closeModal('addAppModal');
+            renderGallery();
+        }
+
+        // COPY PROMPT FOR AI DESCRIPTION
+        function copyAiPrompt() {
+            const promptText = `Write a concise 1-2 sentence description for this web app to display on its gallery card. Keep it clear, engaging, and under 25 words.`;
+            
+            const tempInput = document.createElement('textarea');
+            tempInput.value = promptText;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            
+            const btnText = document.getElementById('copyPromptText');
+            if (btnText) {
+                btnText.innerText = 'Copied!';
+                setTimeout(() => {
+                    btnText.innerText = 'Copy AI Prompt';
+                }, 2000);
+            }
+        }
+
+        // MODAL CONTROLS
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.remove('hidden');
+            const menu = document.getElementById('appleMenu');
+            if (menu) menu.classList.add('hidden');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden');
+        }
+
+        function toggleMenu(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.toggle('hidden');
+        }
+
+        // INIT
+        window.addEventListener('load', () => {
+            checkAdminState();
+            renderGallery();
+        });
+
+        // SHORTCUTS
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeModal('publicAboutModal');
+                closeModal('adminAuthModal');
+                closeModal('addAppModal');
+            }
+            if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
+                e.preventDefault();
+                promptAdminLogin();
+            }
+        });
+    </script>
 </body>
 </html>
