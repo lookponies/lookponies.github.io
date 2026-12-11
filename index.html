@@ -42,45 +42,191 @@
     </script>
 
     <style>
-        /* Modern 90s Dark Classic Mac OS Style Sheet */
+        /* Modern 90s Classic Desktop Style Sheet (Dark & Light Themes) */
         :root {
             --bg-color: #1a1a1a;
-            --desktop-pattern: #262626;
+            --desktop-pattern: #2b2b2b;
             --mac-grey: #2d2d2d;
+            --mac-header: #353846;
             --mac-border: #000000;
             --mac-border-light: #5a5a5a;
             --text-main: #e0e0e0;
             --text-muted: #a0a0a0;
             --accent: #5c6bc0;
             --accent-hover: #7986cb;
-            --window-stripe: #3a3a3a;
+            --window-stripe: #424242;
+            --input-bg: rgba(0, 0, 0, 0.55);
+            --card-sub-bg: rgba(0, 0, 0, 0.35);
+            --subtle-border: #3f3f46;
+        }
+
+        html.theme-light {
+            --bg-color: #c8ccd4;
+            --desktop-pattern: #a7adb8;
+            --mac-grey: #e2e4e9;
+            --mac-header: #cfd4de;
+            --mac-border: #18181b;
+            --mac-border-light: #ffffff;
+            --text-main: #18181b;
+            --text-muted: #4b5563;
+            --accent: #3f51b5;
+            --accent-hover: #303f9f;
+            --window-stripe: #b0b6c2;
+            --input-bg: #ffffff;
+            --card-sub-bg: #d4d7df;
+            --subtle-border: #b8bec9;
         }
 
         body {
             background-color: var(--bg-color);
-            background-image: radial-gradient(var(--desktop-pattern) 15%, transparent 16%);
-            background-size: 16px 16px;
             color: var(--text-main);
             font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
             user-select: none;
             min-height: 100vh;
+            transition: background-color 0.2s ease, color 0.2s ease;
         }
 
-        /* Classic System 7 Window Components */
+        /* 7 Original 1990s Desktop Wallpapers */
+        body.wp-dots {
+            background-color: var(--bg-color);
+            background-image: radial-gradient(var(--desktop-pattern) 15%, transparent 16%);
+            background-size: 16px 16px;
+        }
+
+        body.wp-teal {
+            background-color: #005f6b;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        html.theme-light body.wp-teal {
+            background-color: #2c7a7b;
+            background-image: radial-gradient(rgba(0, 0, 0, 0.08) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+
+        body.wp-memphis {
+            background-color: #1d1e2c;
+            background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%235c6bc0' stroke-opacity='0.28' stroke-width='1.5'%3E%3Cpolygon points='14,10 22,24 6,24'/%3E%3Ccircle cx='60' cy='20' r='5'/%3E%3Cpath d='M12 58 Q 18 50, 24 58 T 36 58'/%3E%3Crect x='54' y='52' width='10' height='10' transform='rotate(20 59 57)'/%3E%3C/g%3E%3C/svg%3E");
+            background-size: 80px 80px;
+        }
+        html.theme-light body.wp-memphis {
+            background-color: #d6dae3;
+            background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%233f51b5' stroke-opacity='0.26' stroke-width='1.5'%3E%3Cpolygon points='14,10 22,24 6,24'/%3E%3Ccircle cx='60' cy='20' r='5'/%3E%3Cpath d='M12 58 Q 18 50, 24 58 T 36 58'/%3E%3Crect x='54' y='52' width='10' height='10' transform='rotate(20 59 57)'/%3E%3C/g%3E%3C/svg%3E");
+            background-size: 80px 80px;
+        }
+
+        body.wp-cybergrid {
+            background-color: #14121f;
+            background-image: 
+                linear-gradient(to right, rgba(92, 107, 192, 0.18) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(92, 107, 192, 0.18) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+        html.theme-light body.wp-cybergrid {
+            background-color: #cfd5e2;
+            background-image: 
+                linear-gradient(to right, rgba(63, 81, 181, 0.18) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(63, 81, 181, 0.18) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+
+        body.wp-dither {
+            background-color: #1e1e1e;
+            background-image: 
+                linear-gradient(45deg, #292929 25%, transparent 25%), 
+                linear-gradient(-45deg, #292929 25%, transparent 25%), 
+                linear-gradient(45deg, transparent 75%, #292929 75%), 
+                linear-gradient(-45deg, transparent 75%, #292929 75%);
+            background-size: 8px 8px;
+            background-position: 0 0, 0 4px, 4px -4px, -4px 0;
+        }
+        html.theme-light body.wp-dither {
+            background-color: #c2c6d0;
+            background-image: 
+                linear-gradient(45deg, #b3b8c4 25%, transparent 25%), 
+                linear-gradient(-45deg, #b3b8c4 25%, transparent 25%), 
+                linear-gradient(45deg, transparent 75%, #b3b8c4 75%), 
+                linear-gradient(-45deg, transparent 75%, #b3b8c4 75%);
+            background-size: 8px 8px;
+            background-position: 0 0, 0 4px, 4px -4px, -4px 0;
+        }
+
+        body.wp-blueprint {
+            background-color: #13293d;
+            background-image: 
+                linear-gradient(rgba(125, 211, 252, 0.14) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(125, 211, 252, 0.14) 1px, transparent 1px),
+                linear-gradient(rgba(125, 211, 252, 0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(125, 211, 252, 0.06) 1px, transparent 1px);
+            background-size: 64px 64px, 64px 64px, 16px 16px, 16px 16px;
+        }
+        html.theme-light body.wp-blueprint {
+            background-color: #dbeafe;
+            background-image: 
+                linear-gradient(rgba(30, 64, 175, 0.15) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(30, 64, 175, 0.15) 1px, transparent 1px),
+                linear-gradient(rgba(30, 64, 175, 0.07) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(30, 64, 175, 0.07) 1px, transparent 1px);
+            background-size: 64px 64px, 64px 64px, 16px 16px, 16px 16px;
+        }
+
+        body.wp-scanlines {
+            background-color: #17191c;
+            background-image: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.35),
+                rgba(0, 0, 0, 0.35) 1px,
+                transparent 1px,
+                transparent 4px
+            );
+        }
+        html.theme-light body.wp-scanlines {
+            background-color: #cdd2dc;
+            background-image: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.07),
+                rgba(0, 0, 0, 0.07) 1px,
+                transparent 1px,
+                transparent 4px
+            );
+        }
+
+        /* Adaptive Theme Surfaces */
+        .surface-panel {
+            background-color: var(--mac-grey);
+            color: var(--text-main);
+        }
+        .surface-header {
+            background-color: var(--mac-header);
+            color: var(--text-main);
+        }
+        .surface-input {
+            background-color: var(--input-bg);
+            color: var(--text-main);
+            border-color: var(--subtle-border);
+        }
+        .surface-subbox {
+            background-color: var(--card-sub-bg);
+            border-color: var(--subtle-border);
+        }
+        .text-theme-main { color: var(--text-main); }
+        .text-theme-muted { color: var(--text-muted); }
+
+        /* Classic 90s Window Components */
         .app-window {
             background: var(--mac-grey);
-            border: 2px solid #000;
-            box-shadow: 6px 6px 0px #000;
-            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            border: 2px solid var(--mac-border);
+            box-shadow: 6px 6px 0px var(--mac-border);
+            transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease;
         }
         .app-window:hover {
-            box-shadow: 8px 8px 0px #000;
+            box-shadow: 8px 8px 0px var(--mac-border);
         }
 
         .window-title-bar {
             height: 28px;
             background: var(--mac-grey);
-            border-bottom: 2px solid #000;
+            border-bottom: 2px solid var(--mac-border);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -106,6 +252,7 @@
 
         .window-title {
             background: var(--mac-grey);
+            color: var(--text-main);
             padding: 0 10px;
             font-size: 0.85rem;
             font-weight: bold;
@@ -120,8 +267,9 @@
         .close-box, .zoom-box {
             width: 16px;
             height: 16px;
-            border: 2px solid #000;
+            border: 2px solid var(--mac-border);
             background: var(--mac-grey);
+            color: var(--text-main);
             position: absolute;
             z-index: 3;
             cursor: pointer;
@@ -146,18 +294,12 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            border-bottom: 2px solid #000;
+            border-bottom: 2px solid var(--mac-border);
             position: relative;
             overflow: hidden;
             transition: all 0.2s ease-in-out;
         }
-
-        .thumbnail-container img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
+/* ... existing code ... -->
         .launch-btn {
             display: inline-block;
             width: 100%;
@@ -165,8 +307,8 @@
             background-color: var(--mac-grey);
             color: var(--text-main);
             padding: 0.6rem 1rem;
-            border: 2px solid #000;
-            box-shadow: 2px 2px 0px #000;
+            border: 2px solid var(--mac-border);
+            box-shadow: 2px 2px 0px var(--mac-border);
             text-decoration: none;
             font-weight: bold;
             transition: all 0.1s ease;
@@ -177,88 +319,130 @@
             background-color: var(--accent);
             color: #fff;
             transform: translate(1px, 1px);
-            box-shadow: 1px 1px 0px #000;
+            box-shadow: 1px 1px 0px var(--mac-border);
         }
 
         /* Tactile Retro Button */
         .retro-btn {
-            background: linear-gradient(180deg, #3a3d4c 0%, #2a2c38 100%);
-            border: 2px solid #000;
-            box-shadow: 2px 2px 0px #000;
+            background: var(--mac-header);
+            color: var(--text-main);
+            border: 2px solid var(--mac-border);
+            box-shadow: 2px 2px 0px var(--mac-border);
             transition: all 0.05s ease;
         }
         .retro-btn:hover {
-            background: linear-gradient(180deg, #444859 0%, #323544 100%);
+            filter: brightness(1.12);
         }
         .retro-btn:active {
             transform: translate(1px, 1px);
-            box-shadow: 1px 1px 0px #000;
+            box-shadow: 1px 1px 0px var(--mac-border);
         }
 
         /* Admin visibility toggles */
         .admin-only { display: none !important; }
         body.is-admin .admin-only { display: flex !important; }
+        body.is-admin .admin-only-inline { display: inline-flex !important; }
+        .admin-only-inline { display: none !important; }
 
         /* Card Condensed Toggle State */
-        .app-window.condensed .thumbnail-container {
-            height: 0px !important;
-            border-bottom: none !important;
-        }
-        .app-window.condensed .card-desc {
-            display: -webkit-box;
+/* ... existing code ... -->
+        .app-window.no-image.condensed .card-desc {
             -webkit-line-clamp: 1;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-            margin-bottom: 0.75rem !important;
         }
     </style>
 </head>
-<body class="flex flex-col justify-between selection:bg-indigo-500 selection:text-white">
+<body class="wp-dots flex flex-col justify-between selection:bg-indigo-500 selection:text-white">
 
-    <!-- TOP MAC SYSTEM MENU BAR -->
-    <div class="fixed top-0 left-0 right-0 h-8 bg-mac-panel border-b-2 border-black flex items-center justify-between px-3 text-xs font-bold z-50 select-none">
-        <div class="flex items-center space-x-4">
-            <div class="relative group">
-                <button id="geminiLogoBtn" onclick="toggleMenu('appleMenu')" class="flex items-center space-x-1.5 font-bold px-1.5 py-0.5 rounded hover:bg-zinc-700/60 text-indigo-300">
-                    <span class="text-sm"></span>
-                    <span class="tracking-wider font-mono">Gallery</span>
+    <!-- TOP RETRO SYSTEM MENU BAR -->
+    <div class="fixed top-0 left-0 right-0 h-8 surface-panel border-b-2 border-black flex items-center justify-between px-3 text-xs font-bold z-50 select-none">
+        <div class="flex items-center space-x-1 sm:space-x-2">
+            <!-- System Emblem Menu -->
+            <div class="relative">
+                <button onclick="toggleMenu('systemMenu')" class="menu-trigger flex items-center space-x-1.5 font-bold px-2 py-0.5 rounded hover:bg-indigo-600 hover:text-white transition-colors">
+                    <!-- Custom Retro Pixel Window Emblem SVG -->
+                    <svg class="w-3.5 h-3.5 text-indigo-400 fill-current" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M1 1h14v14H1V1zm2 2v2h10V3H3zm0 4v6h10V7H3zm2 2h2v2H5V9z"/>
+                    </svg>
+                    <span class="tracking-wider font-mono">System</span>
                 </button>
-                <!-- Menu Dropdown -->
-                <div id="appleMenu" class="hidden absolute left-0 top-full mt-1 w-52 bg-mac-panel border-2 border-black shadow-2xl z-50 py-1 text-xs font-sans">
-                    <button onclick="openModal('publicAboutModal')" class="w-full text-left px-3 py-1.5 hover:bg-indigo-600 hover:text-white flex items-center space-x-2">
-                        <i class="fa-solid fa-circle-info text-cyan-400 w-4"></i>
-                        <span>About Gallery</span>
+                <div id="systemMenu" class="menu-dropdown hidden absolute left-0 top-full mt-1 w-52 surface-panel border-2 border-black shadow-[4px_4px_0px_#000] z-50 py-1 text-xs font-sans">
+                    <button onclick="openModal('settingsModal')" class="w-full text-left px-3 py-1.5 hover:bg-indigo-600 hover:text-white flex items-center space-x-2">
+                        <i class="fa-solid fa-sliders text-indigo-400 w-4"></i>
+                        <span>Desktop Preferences...</span>
                     </button>
-                    <!-- Admin Options -->
-                    <button onclick="openModal('addAppModal')" class="admin-only w-full text-left px-3 py-1.5 hover:bg-indigo-600 hover:text-white items-center space-x-2 text-emerald-300">
-                        <i class="fa-solid fa-plus-circle w-4"></i>
-                        <span>Register App Card</span>
-                    </button>
-                    <button onclick="openModal('aboutModal')" class="admin-only w-full text-left px-3 py-1.5 hover:bg-indigo-600 hover:text-white items-center space-x-2 text-amber-300">
-                        <i class="fa-solid fa-book-bookmark w-4"></i>
-                        <span>Deploy Guide</span>
-                    </button>
-                    <div class="border-t border-zinc-700 my-1"></div>
-                    <button onclick="promptAdminLogin()" class="w-full text-left px-3 py-1.5 hover:bg-indigo-600 hover:text-white flex items-center space-x-2 text-zinc-400">
-                        <i class="fa-solid fa-lock text-amber-400 w-4"></i>
-                        <span id="adminMenuText">Owner Login</span>
+                    <button onclick="startScreensaver()" class="w-full text-left px-3 py-1.5 hover:bg-indigo-600 hover:text-white flex items-center space-x-2">
+                        <i class="fa-solid fa-tv text-cyan-400 w-4"></i>
+                        <span>Run Screen Saver</span>
                     </button>
                 </div>
             </div>
 
-            <span class="hidden sm:inline text-zinc-400">File</span>
-            <span class="hidden sm:inline text-zinc-400">Edit</span>
-            <span class="hidden sm:inline text-zinc-400">View</span>
-            <span class="hidden sm:inline text-zinc-400">Special</span>
+            <!-- Edit Menu (Gallery Management & Owner Access) -->
+            <div class="relative">
+                <button onclick="toggleMenu('editMenu')" class="menu-trigger px-2 py-0.5 rounded hover:bg-indigo-600 hover:text-white font-mono transition-colors">
+                    Edit
+                </button>
+                <div id="editMenu" class="menu-dropdown hidden absolute left-0 top-full mt-1 w-56 surface-panel border-2 border-black shadow-[4px_4px_0px_#000] z-50 py-1 text-xs font-sans">
+                    <button onclick="openAddAppModal()" class="admin-only w-full text-left px-3 py-1.5 hover:bg-indigo-600 hover:text-white items-center space-x-2 text-emerald-400 font-semibold">
+                        <i class="fa-solid fa-plus-circle w-4"></i>
+                        <span>Register New App...</span>
+                    </button>
+                    <button onclick="exportGalleryJson()" class="admin-only w-full text-left px-3 py-1.5 hover:bg-indigo-600 hover:text-white items-center space-x-2">
+                        <i class="fa-solid fa-file-export text-cyan-400 w-4"></i>
+                        <span>Export Gallery Backup (.json)</span>
+                    </button>
+                    <div class="admin-only border-t border-zinc-600/40 my-1"></div>
+                    <button onclick="promptAdminLogin()" class="w-full text-left px-3 py-1.5 hover:bg-indigo-600 hover:text-white flex items-center space-x-2">
+                        <i id="adminMenuIcon" class="fa-solid fa-lock text-amber-400 w-4"></i>
+                        <span id="adminMenuText">Owner Login...</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Settings Menu (Theme, Wallpapers & Retro Tweaks) -->
+            <div class="relative">
+                <button onclick="toggleMenu('settingsMenu')" class="menu-trigger px-2 py-0.5 rounded hover:bg-indigo-600 hover:text-white font-mono transition-colors">
+                    Settings
+                </button>
+                <div id="settingsMenu" class="menu-dropdown hidden absolute left-0 top-full mt-1 w-56 surface-panel border-2 border-black shadow-[4px_4px_0px_#000] z-50 py-1 text-xs font-sans">
+                    <button onclick="toggleThemeMode()" class="w-full text-left px-3 py-1.5 hover:bg-indigo-600 hover:text-white flex items-center justify-between">
+                        <span class="flex items-center space-x-2">
+                            <i id="themeMenuIcon" class="fa-solid fa-sun text-amber-400 w-4"></i>
+                            <span id="themeMenuText">Switch to Light Mode</span>
+                        </span>
+                    </button>
+                    <button onclick="openModal('settingsModal')" class="w-full text-left px-3 py-1.5 hover:bg-indigo-600 hover:text-white flex items-center space-x-2">
+                        <i class="fa-solid fa-sliders text-indigo-400 w-4"></i>
+                        <span>Desktop Preferences...</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Help Menu (About & Guides) -->
+            <div class="relative">
+                <button onclick="toggleMenu('helpMenu')" class="menu-trigger px-2 py-0.5 rounded hover:bg-indigo-600 hover:text-white font-mono transition-colors">
+                    Help
+                </button>
+                <div id="helpMenu" class="menu-dropdown hidden absolute left-0 top-full mt-1 w-52 surface-panel border-2 border-black shadow-[4px_4px_0px_#000] z-50 py-1 text-xs font-sans">
+                    <button onclick="openModal('publicAboutModal')" class="w-full text-left px-3 py-1.5 hover:bg-indigo-600 hover:text-white flex items-center space-x-2">
+                        <i class="fa-solid fa-circle-info text-cyan-400 w-4"></i>
+                        <span>About Gallery</span>
+                    </button>
+                    <button onclick="openModal('aboutModal')" class="admin-only w-full text-left px-3 py-1.5 hover:bg-indigo-600 hover:text-white items-center space-x-2 text-amber-400">
+                        <i class="fa-solid fa-book-bookmark w-4"></i>
+                        <span>GitHub Deploy Guide</span>
+                    </button>
+                </div>
+            </div>
             
             <!-- Admin Active Indicator -->
-            <span id="adminStatusBadge" class="hidden px-2 py-0.5 text-[10px] bg-amber-950 text-amber-300 border border-amber-700 font-mono font-bold animate-pulse">
+            <span id="adminStatusBadge" class="hidden px-2 py-0.5 text-[10px] bg-amber-950 text-amber-300 border border-amber-700 font-mono font-bold">
                 ⚡ OWNER ACTIVE
             </span>
         </div>
 
         <!-- Retro Clock -->
-        <div class="bg-black/50 px-2.5 py-0.5 border border-zinc-800 font-retro text-amber-400 text-sm tracking-widest" id="macClock">
+        <div class="bg-black/80 px-2.5 py-0.5 border border-zinc-700 font-retro text-amber-400 text-sm tracking-widest" id="macClock">
             12:00:00 PM
         </div>
     </div>
@@ -267,41 +451,42 @@
     <div class="pt-12 pb-8 px-4 max-w-6xl mx-auto w-full space-y-6 flex-1">
 
         <!-- HEADER BANNER -->
-        <header class="bg-mac-panel border-2 border-black shadow-[4px_4px_0px_#000] p-5 sm:p-6 relative">
-            <h1 class="text-xl sm:text-2xl md:text-3xl font-bold font-sans text-white tracking-tight">
+        <header class="surface-panel border-2 border-black shadow-[4px_4px_0px_#000] p-5 sm:p-6 relative">
+            <h1 class="text-xl sm:text-2xl md:text-3xl font-bold font-sans text-theme-main tracking-tight">
                 My Shameless Vibe-Coded Web App Gallery
-                <span class="block sm:inline text-indigo-300 text-base sm:text-xl font-normal mt-1 sm:mt-0">for Personal Use & Posterity</span>
+                <span class="block sm:inline text-indigo-400 text-base sm:text-xl font-normal mt-1 sm:mt-0">for Personal Use &amp; Posterity</span>
             </h1>
-            <p class="text-xs sm:text-sm text-mac-textMuted mt-1.5 font-sans">
+            <p class="text-xs sm:text-sm text-theme-muted mt-1.5 font-sans">
                 (plz do not judge me i mean some of them are kind of cool right?)
             </p>
         </header>
 
         <!-- TOOLBAR & SORT/SEARCH CONTROLS -->
-        <div class="bg-mac-panel border-2 border-black shadow-[4px_4px_0px_#000] p-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div class="surface-panel border-2 border-black shadow-[4px_4px_0px_#000] p-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
             <!-- Search Field -->
             <div class="relative flex-1 max-w-md">
-                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 text-xs"></i>
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-theme-muted text-xs"></i>
                 <input type="text" id="searchInput" onkeyup="renderGallery()" placeholder="Search apps..." 
-                    class="w-full bg-black/60 border border-zinc-700 pl-9 pr-8 py-1.5 text-xs font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500">
-                <button onclick="clearSearch()" id="clearSearchBtn" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white text-xs">
+                    class="w-full surface-input border pl-9 pr-8 py-1.5 text-xs font-mono placeholder-zinc-500 focus:outline-none focus:border-indigo-500">
+                <button onclick="clearSearch()" id="clearSearchBtn" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-theme-muted hover:text-theme-main text-xs">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
 
             <!-- Sort Options -->
             <div class="flex items-center space-x-2 text-xs font-mono">
-                <span class="text-zinc-400 text-[11px] uppercase tracking-wider whitespace-nowrap"><i class="fa-solid fa-sort mr-1"></i>Sort By:</span>
-                <select id="sortSelect" onchange="renderGallery()" class="bg-black/60 border border-zinc-700 text-white py-1.5 px-2 text-xs font-mono focus:outline-none focus:border-indigo-500">
+                <span class="text-theme-muted text-[11px] uppercase tracking-wider whitespace-nowrap"><i class="fa-solid fa-sort mr-1"></i>Sort By:</span>
+                <select id="sortSelect" onchange="renderGallery()" class="surface-input border py-1.5 px-2 text-xs font-mono focus:outline-none focus:border-indigo-500">
                     <option value="pinned">Pinned First</option>
                     <option value="alpha">Alphabetical (A-Z)</option>
                     <option value="alpha-desc">Alphabetical (Z-A)</option>
+                    <option value="polish">Polish Level (High–Low)</option>
                     <option value="recent">Recently Used</option>
                     <option value="custom">Default Order</option>
                 </select>
 
                 <!-- Admin Action Button -->
-                <button onclick="openModal('addAppModal')" class="admin-only retro-btn px-2.5 py-1 text-xs font-mono text-emerald-300 items-center space-x-1">
+                <button onclick="openAddAppModal()" class="admin-only retro-btn px-2.5 py-1 text-xs font-mono text-emerald-400 items-center space-x-1">
                     <i class="fa-solid fa-plus-circle"></i>
                     <span>Add</span>
                 </button>
@@ -314,52 +499,119 @@
         </main>
 
         <!-- EMPTY STATE -->
-        <div id="noResults" class="hidden bg-mac-panel border-2 border-black p-8 text-center space-y-3">
-            <i class="fa-solid fa-folder-open text-4xl text-zinc-600"></i>
-            <h3 class="text-base font-mono font-bold text-zinc-300">No Web Apps Found</h3>
-            <p class="text-xs text-zinc-400 max-w-md mx-auto">
-                No apps match your search filter. Try clearing your search terms or add a new app card!
+        <div id="noResults" class="hidden surface-panel border-2 border-black shadow-[4px_4px_0px_#000] p-8 text-center space-y-3">
+            <i class="fa-solid fa-folder-open text-4xl text-theme-muted"></i>
+            <h3 id="emptyStateTitle" class="text-base font-mono font-bold text-theme-main">No Web Apps Registered Yet</h3>
+            <p id="emptyStateDesc" class="text-xs text-theme-muted max-w-md mx-auto">
+                Your gallery shelf is currently empty. Unlock Owner Access under the Edit menu to register your first web app card.
             </p>
-            <button onclick="clearSearch()" class="retro-btn px-4 py-1.5 text-xs font-mono text-white inline-block mt-2">
-                Reset Search
-            </button>
+            <div class="pt-2 flex items-center justify-center gap-2">
+                <button id="emptyResetBtn" onclick="clearSearch()" class="hidden retro-btn px-4 py-1.5 text-xs font-mono inline-block">
+                    Reset Search
+                </button>
+                <button onclick="openAddAppModal()" class="admin-only retro-btn px-4 py-1.5 text-xs font-mono text-emerald-400 font-bold items-center gap-1.5">
+                    <i class="fa-solid fa-plus-circle"></i>
+                    <span>Register First App</span>
+                </button>
+            </div>
         </div>
 
     </div>
 
     <!-- DESKTOP FOOTER -->
-    <footer class="bg-mac-panel border-t-2 border-black py-2 px-4 text-xs font-mono text-zinc-400 flex flex-col sm:flex-row items-center justify-between gap-2 z-30">
+    <footer class="surface-panel border-t-2 border-black py-2 px-4 text-xs font-mono text-theme-muted flex flex-col sm:flex-row items-center justify-between gap-2 z-30">
         <div class="flex items-center space-x-2">
-            <span class="text-amber-400"></span>
+            <svg class="w-3.5 h-3.5 text-indigo-400 fill-current" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+                <path d="M1 1h14v14H1V1zm2 2v2h10V3H3zm0 4v6h10V7H3zm2 2h2v2H5V9z"/>
+            </svg>
             <span>Gemini Mini-App Gallery</span>
         </div>
-        <div class="flex items-center space-x-3 text-[11px]">
-            <button onclick="openModal('publicAboutModal')" class="hover:text-cyan-300 underline">About</button>
-            <span class="admin-only">|</span>
-            <button onclick="openModal('addAppModal')" class="admin-only hover:text-emerald-300 underline">Register App</button>
-            <span>|</span>
-            <button onclick="promptAdminLogin()" class="hover:text-amber-300 text-zinc-500 flex items-center gap-1">
-                <i id="footerLockIcon" class="fa-solid fa-lock text-[10px]"></i>
-                <span id="footerAdminLabel">Owner Access</span>
-            </button>
+        <div class="text-[11px] opacity-80">
+            Personal Web Utility Archive
         </div>
     </footer>
 
-    <!-- PUBLIC ABOUT MODAL -->
-    <div id="publicAboutModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
-        <div class="bg-mac-panel border-2 border-black w-full max-w-lg shadow-[8px_8px_0px_#000]">
-            <div class="bg-mac-header px-3 py-2 border-b-2 border-black flex items-center justify-between">
-                <span class="font-mono text-xs font-bold text-white">About Gallery</span>
-                <button onclick="closeModal('publicAboutModal')" class="text-zinc-400 hover:text-white">
+    <!-- DESKTOP PREFERENCES / SETTINGS MODAL -->
+    <div id="settingsModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="surface-panel border-2 border-black w-full max-w-xl max-h-[90vh] overflow-y-auto shadow-[8px_8px_0px_#000]">
+            <div class="surface-header px-3 py-2 border-b-2 border-black flex items-center justify-between">
+                <span class="font-mono text-xs font-bold flex items-center gap-1.5">
+                    <i class="fa-solid fa-sliders text-indigo-400"></i>
+                    <span>Desktop Preferences &amp; Appearance</span>
+                </span>
+                <button onclick="closeModal('settingsModal')" class="text-theme-muted hover:text-theme-main">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
-            <div class="p-5 space-y-3 text-xs text-zinc-300 leading-relaxed font-sans">
-                <h3 class="font-bold text-sm text-white font-mono">My Shameless Vibe-Coded Web App Gallery</h3>
+            <div class="p-5 space-y-5 font-mono text-xs">
+                <!-- Color Theme Selector -->
+                <div>
+                    <label class="block text-theme-muted uppercase tracking-wider text-[10px] mb-2">Interface Color Scheme</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button type="button" id="themeBtnDark" onclick="setThemeMode('dark')" class="border-2 border-black p-2.5 text-left transition-all flex items-center justify-between bg-zinc-900 text-zinc-100">
+                            <span class="flex items-center gap-2 font-bold">
+                                <i class="fa-solid fa-moon text-indigo-400"></i>
+                                <span>90s Charcoal Dark</span>
+                            </span>
+                            <i id="themeCheckDark" class="fa-solid fa-check text-emerald-400"></i>
+                        </button>
+                        <button type="button" id="themeBtnLight" onclick="setThemeMode('light')" class="border-2 border-black p-2.5 text-left transition-all flex items-center justify-between bg-zinc-200 text-zinc-900">
+                            <span class="flex items-center gap-2 font-bold">
+                                <i class="fa-solid fa-sun text-amber-500"></i>
+                                <span>Classic Platinum Light</span>
+                            </span>
+                            <i id="themeCheckLight" class="hidden fa-solid fa-check text-emerald-600"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 7 Retro Wallpapers -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="block text-theme-muted uppercase tracking-wider text-[10px]">1990s Desktop Wallpaper Pattern</label>
+                        <span id="activeWallpaperName" class="text-[10px] text-indigo-400 font-bold">Micro-Dot Matrix</span>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="wallpaperGrid">
+                        <!-- Rendered via JS -->
+                    </div>
+                </div>
+
+                <!-- Retro Extras -->
+                <div class="surface-subbox border p-3 space-y-2.5">
+                    <div class="text-[10px] uppercase tracking-wider text-theme-muted font-bold">Retro Workstation Extras</div>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <div class="font-bold">Bouncing Polygon Screen Saver</div>
+                            <div class="text-[10px] text-theme-muted">Classic mid-90s geometric wireframe screensaver</div>
+                        </div>
+                        <button type="button" onclick="closeModal('settingsModal'); startScreensaver();" class="retro-btn px-3 py-1 text-xs font-bold text-cyan-400">
+                            <i class="fa-solid fa-play mr-1"></i>Test Now
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex justify-end pt-2 border-t border-zinc-600/40">
+                    <button type="button" onclick="closeModal('settingsModal')" class="retro-btn px-4 py-1 font-bold">Done</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PUBLIC ABOUT MODAL -->
+    <div id="publicAboutModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="surface-panel border-2 border-black w-full max-w-lg shadow-[8px_8px_0px_#000]">
+            <div class="surface-header px-3 py-2 border-b-2 border-black flex items-center justify-between">
+                <span class="font-mono text-xs font-bold">About Gallery</span>
+                <button onclick="closeModal('publicAboutModal')" class="text-theme-muted hover:text-theme-main">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-3 text-xs leading-relaxed font-sans">
+                <h3 class="font-bold text-sm font-mono">My Shameless Vibe-Coded Web App Gallery</h3>
                 <p>A curated collection of lightweight single-file HTML applications generated with Gemini AI.</p>
-                <p class="text-zinc-400">Click any app's "Open Application" button to launch it in a new window, or click the top-right square on any card to collapse or expand its preview.</p>
-                <div class="flex justify-end pt-3 border-t border-zinc-700">
-                    <button onclick="closeModal('publicAboutModal')" class="retro-btn px-4 py-1 text-xs font-mono text-white">Close</button>
+                <p class="text-theme-muted">Click any app's "Open Application" button to launch it in a new window, or click the top-right square on any card to collapse or expand its preview.</p>
+                <div class="flex justify-end pt-3 border-t border-zinc-600/40">
+                    <button onclick="closeModal('publicAboutModal')" class="retro-btn px-4 py-1 text-xs font-mono">Close</button>
                 </div>
             </div>
         </div>
@@ -367,39 +619,39 @@
 
     <!-- OWNER / ADMIN DEPLOY GUIDE MODAL -->
     <div id="aboutModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
-        <div class="bg-mac-panel border-2 border-black w-full max-w-xl max-h-[90vh] overflow-y-auto shadow-[8px_8px_0px_#000]">
-            <div class="bg-mac-header px-3 py-2 border-b-2 border-black flex items-center justify-between">
-                <span class="font-mono text-xs font-bold text-white flex items-center gap-1.5">
+        <div class="surface-panel border-2 border-black w-full max-w-xl max-h-[90vh] overflow-y-auto shadow-[8px_8px_0px_#000]">
+            <div class="surface-header px-3 py-2 border-b-2 border-black flex items-center justify-between">
+                <span class="font-mono text-xs font-bold flex items-center gap-1.5">
                     <i class="fa-solid fa-book-bookmark text-amber-400"></i>
                     <span>GitHub Pages Deploy Guide</span>
                 </span>
-                <button onclick="closeModal('aboutModal')" class="text-zinc-400 hover:text-white">
+                <button onclick="closeModal('aboutModal')" class="text-theme-muted hover:text-theme-main">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
-            <div class="p-5 space-y-4 font-mono text-xs text-zinc-300">
-                <div class="bg-black/40 border border-zinc-700 p-3 rounded text-[11px] space-y-2">
-                    <h4 class="text-amber-300 font-bold flex items-center gap-1.5">
-                        <i class="fa-solid fa-rocket"></i> Adding a New Mini-App
+            <div class="p-5 space-y-4 font-mono text-xs">
+                <div class="surface-subbox border p-3 rounded text-[11px] space-y-2">
+                    <h4 class="text-amber-400 font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-rocket"></i> Adding &amp; Editing Apps
                     </h4>
-                    <ol class="list-decimal list-inside space-y-1 text-zinc-300 leading-relaxed">
-                        <li>Save your single-file HTML app directly into the root folder of your GitHub repository (e.g., <code class="text-indigo-300">todo.html</code>).</li>
-                        <li>Click <span class="text-emerald-300 font-bold">Register App Card</span> in the top menu to add it to your local gallery browser state.</li>
-                        <li>To make it permanent for visitors, copy an existing <code class="text-indigo-300">&lt;div class="app-window"&gt;</code> card block in <code class="text-indigo-300">index.html</code> with your app details.</li>
+                    <ol class="list-decimal list-inside space-y-1 leading-relaxed">
+                        <li>Save your single-file HTML app directly into the root folder of your GitHub repository (e.g., <code class="text-indigo-400">todo.html</code>).</li>
+                        <li>Use <span class="text-emerald-400 font-bold">Edit &rarr; Register New App</span> to add cards, or click the pencil/trash icons on any card to edit or remove it.</li>
+                        <li>Use <span class="text-cyan-400 font-bold">Edit &rarr; Export Gallery Backup</span> anytime to save a JSON snapshot of your gallery entries.</li>
                     </ol>
                 </div>
 
-                <div class="bg-black/40 border border-zinc-700 p-3 rounded text-[11px] space-y-2">
-                    <h4 class="text-cyan-300 font-bold flex items-center gap-1.5">
-                        <i class="fa-solid fa-cloud-arrow-up"></i> Live Updating & Hosting
+                <div class="surface-subbox border p-3 rounded text-[11px] space-y-2">
+                    <h4 class="text-cyan-400 font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Live Updating &amp; Hosting
                     </h4>
-                    <p class="text-zinc-300 leading-relaxed">
-                        Changes pushed to GitHub Pages deploy automatically within 1–2 minutes. Child apps are available via standard direct paths (e.g., <code class="text-indigo-300">https://yourusername.github.io/todo.html</code>).
+                    <p class="leading-relaxed">
+                        Changes pushed to GitHub Pages deploy automatically within 1–2 minutes. Child apps are available via standard direct paths (e.g., <code class="text-indigo-400">https://yourusername.github.io/todo.html</code>).
                     </p>
                 </div>
 
-                <div class="flex justify-end pt-2 border-t border-zinc-700">
-                    <button onclick="closeModal('aboutModal')" class="retro-btn px-4 py-1 text-white font-bold">Close Guide</button>
+                <div class="flex justify-end pt-2 border-t border-zinc-600/40">
+                    <button onclick="closeModal('aboutModal')" class="retro-btn px-4 py-1 font-bold">Close Guide</button>
                 </div>
             </div>
         </div>
@@ -407,99 +659,288 @@
 
     <!-- OWNER AUTHENTICATION MODAL -->
     <div id="adminAuthModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
-        <div class="bg-mac-panel border-2 border-black w-full max-w-sm shadow-[8px_8px_0px_#000]">
-            <div class="bg-mac-header px-3 py-2 border-b-2 border-black flex items-center justify-between">
-                <span class="font-mono text-xs font-bold text-white">Owner Access</span>
-                <button onclick="closeModal('adminAuthModal')" class="text-zinc-400 hover:text-white">
+        <div class="surface-panel border-2 border-black w-full max-w-sm shadow-[8px_8px_0px_#000]">
+            <div class="surface-header px-3 py-2 border-b-2 border-black flex items-center justify-between">
+                <span class="font-mono text-xs font-bold">Owner Access</span>
+                <button onclick="closeModal('adminAuthModal')" class="text-theme-muted hover:text-theme-main">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
             <form onsubmit="handleAdminAuth(event)" class="p-5 space-y-4 font-mono text-xs">
-                <p class="text-zinc-300">Enter passcode to unlock owner tools (Default: <code class="text-amber-400">0525</code>)</p>
-                <input type="password" id="adminPinInput" autofocus required placeholder="Enter PIN..." class="w-full bg-black/60 p-2 text-white border border-zinc-700 focus:border-amber-500 text-center tracking-widest text-base">
+                <p>Enter passcode to unlock owner tools (Default: <code class="text-amber-400">1998</code>)</p>
+                <input type="password" id="adminPinInput" autofocus required placeholder="Enter PIN..." class="w-full surface-input p-2 border focus:border-amber-500 text-center tracking-widest text-base">
                 <div id="adminAuthError" class="hidden text-rose-400 text-[11px] font-bold text-center">Incorrect passcode.</div>
-                <div class="flex justify-end space-x-2 pt-2 border-t border-zinc-700">
-                    <button type="button" onclick="closeModal('adminAuthModal')" class="retro-btn px-3 py-1 text-zinc-300">Cancel</button>
-                    <button type="submit" class="retro-btn px-4 py-1 text-white font-bold">Unlock</button>
+                <div class="flex justify-end space-x-2 pt-2 border-t border-zinc-600/40">
+                    <button type="button" onclick="closeModal('adminAuthModal')" class="retro-btn px-3 py-1">Cancel</button>
+                    <button type="submit" class="retro-btn px-4 py-1 font-bold">Unlock</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- ADD NEW APP WIZARD MODAL -->
+    <!-- ADD / EDIT APP WIZARD MODAL -->
     <div id="addAppModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
-        <div class="bg-mac-panel border-2 border-black w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-[8px_8px_0px_#000]">
-            <div class="bg-mac-header px-3 py-2 border-b-2 border-black flex items-center justify-between">
-                <span class="font-mono text-xs font-bold text-white">Register New App</span>
-                <button onclick="closeModal('addAppModal')" class="text-zinc-400 hover:text-white">
+        <div class="surface-panel border-2 border-black w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-[8px_8px_0px_#000]">
+            <div class="surface-header px-3 py-2 border-b-2 border-black flex items-center justify-between">
+                <span id="appFormModalTitle" class="font-mono text-xs font-bold">Register New App</span>
+                <button onclick="closeModal('addAppModal')" class="text-theme-muted hover:text-theme-main">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
-            <form onsubmit="handleAddNewApp(event)" class="p-5 space-y-4 font-mono text-xs">
+            <form id="appEditorForm" onsubmit="handleSaveApp(event)" class="p-5 space-y-4 font-mono text-xs">
+                <input type="hidden" id="editAppId" value="">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-zinc-300 mb-1">App Title *</label>
-                        <input type="text" id="newTitle" required placeholder="e.g. Financial Calculator" class="w-full bg-black/60 p-2 text-white border border-zinc-700">
+                        <label class="block mb-1">App Title *</label>
+                        <input type="text" id="newTitle" required placeholder="e.g. Financial Calculator" class="w-full surface-input p-2 border">
                     </div>
                     <div>
-                        <label class="block text-zinc-300 mb-1">HTML Filename *</label>
-                        <input type="text" id="newFilename" required placeholder="e.g. calculator.html" class="w-full bg-black/60 p-2 text-white border border-zinc-700">
+                        <label class="block mb-1">HTML Filename *</label>
+                        <input type="text" id="newFilename" required placeholder="e.g. calculator.html" class="w-full surface-input p-2 border">
                     </div>
                 </div>
                 <div>
                     <div class="flex items-center justify-between mb-1">
-                        <label class="block text-zinc-300">Description *</label>
-                        <button type="button" onclick="copyAiPrompt()" class="text-[10px] text-indigo-300 hover:text-white bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 px-2 py-0.5 rounded flex items-center gap-1 transition-colors">
+                        <label class="block">Description *</label>
+                        <button type="button" onclick="copyAiPrompt()" class="text-[10px] text-indigo-400 hover:underline surface-subbox border px-2 py-0.5 rounded flex items-center gap-1 transition-colors">
                             <i class="fa-regular fa-copy text-[10px]"></i>
                             <span id="copyPromptText">Copy AI Prompt</span>
                         </button>
                     </div>
-                    <textarea id="newDesc" required rows="2" placeholder="Brief explanation of app..." class="w-full bg-black/60 p-2 text-white border border-zinc-700"></textarea>
-                    <p class="text-[10px] text-zinc-400 mt-1">
-                        <i class="fa-solid fa-lightbulb text-amber-400 mr-1"></i>Prompt preview: <span class="italic text-zinc-300">"Write a concise 1-2 sentence description for this web app to display on its gallery card. Keep it clear, engaging, and under 25 words."</span>
+                    <textarea id="newDesc" required rows="2" placeholder="Brief explanation of app..." class="w-full surface-input p-2 border"></textarea>
+                    <p class="text-[10px] text-theme-muted mt-1">
+                        <i class="fa-solid fa-lightbulb text-amber-400 mr-1"></i>Prompt preview: <span class="italic">"Write a concise 1-2 sentence description for this web app to display on its gallery card. Keep it clear, engaging, and under 25 words."</span>
                     </p>
                 </div>
                 <div>
-                    <label class="block text-zinc-300 mb-1">Image Thumbnail URL (Optional)</label>
-                    <input type="text" id="newImage" placeholder="e.g. https://picsum.photos/600/300" class="w-full bg-black/60 p-2 text-white border border-zinc-700">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="block">Polish Level *</label>
+                        <span id="polishSelectedLabel" class="text-[10px] font-bold text-cyan-400">4/5 — Polished</span>
+                    </div>
+                    <div class="grid grid-cols-5 gap-1.5" id="polishSelectorGroup">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="newPolish" value="1" onchange="updatePolishPreview(1)" class="peer sr-only">
+                            <div class="border border-zinc-600 surface-subbox p-1.5 text-center peer-checked:border-rose-400 peer-checked:ring-1 peer-checked:ring-rose-400 transition-colors">
+                                <div class="h-1.5 w-full bg-rose-500 mb-1"></div>
+                                <div class="text-[9px] leading-tight">1. Raw</div>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="newPolish" value="2" onchange="updatePolishPreview(2)" class="peer sr-only">
+                            <div class="border border-zinc-600 surface-subbox p-1.5 text-center peer-checked:border-amber-400 peer-checked:ring-1 peer-checked:ring-amber-400 transition-colors">
+                                <div class="h-1.5 w-full bg-amber-500 mb-1"></div>
+                                <div class="text-[9px] leading-tight">2. Proto</div>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="newPolish" value="3" onchange="updatePolishPreview(3)" class="peer sr-only">
+                            <div class="border border-zinc-600 surface-subbox p-1.5 text-center peer-checked:border-yellow-400 peer-checked:ring-1 peer-checked:ring-yellow-400 transition-colors">
+                                <div class="h-1.5 w-full bg-yellow-400 mb-1"></div>
+                                <div class="text-[9px] leading-tight">3. Workable</div>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="newPolish" value="4" checked onchange="updatePolishPreview(4)" class="peer sr-only">
+                            <div class="border border-zinc-600 surface-subbox p-1.5 text-center peer-checked:border-cyan-400 peer-checked:ring-1 peer-checked:ring-cyan-400 transition-colors">
+                                <div class="h-1.5 w-full bg-cyan-400 mb-1"></div>
+                                <div class="text-[9px] leading-tight">4. Polished</div>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="newPolish" value="5" onchange="updatePolishPreview(5)" class="peer sr-only">
+                            <div class="border border-zinc-600 surface-subbox p-1.5 text-center peer-checked:border-emerald-400 peer-checked:ring-1 peer-checked:ring-emerald-400 transition-colors">
+                                <div class="h-1.5 w-full bg-emerald-400 mb-1"></div>
+                                <div class="text-[9px] leading-tight">5. Ship-Ready</div>
+                            </div>
+                        </label>
+                    </div>
                 </div>
-                <div class="flex justify-end space-x-2 pt-3 border-t border-zinc-700">
-                    <button type="button" onclick="closeModal('addAppModal')" class="retro-btn px-4 py-1 text-zinc-300">Close</button>
-                    <button type="submit" class="retro-btn px-4 py-1 text-emerald-400 font-bold">Add Card</button>
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="block">App Screenshots (Optional)</label>
+                        <span id="uploadCountLabel" class="text-[10px] text-theme-muted">0 selected</span>
+                    </div>
+                    <label for="newImagesInput" class="flex flex-col items-center justify-center w-full p-3 surface-subbox border border-dashed border-zinc-500 hover:border-indigo-400 cursor-pointer transition-colors text-center">
+                        <i class="fa-solid fa-images text-lg text-indigo-400 mb-1"></i>
+                        <span class="text-xs">Click to select screenshot(s)</span>
+                        <span class="text-[10px] text-theme-muted mt-0.5">Upload multiple images to enable a card carousel</span>
+                        <input type="file" id="newImagesInput" accept="image/*" multiple onchange="handleImageFilesSelect(event)" class="hidden">
+                    </label>
+                    <!-- Selected Images Preview Strip -->
+                    <div id="uploadedImagesPreview" class="hidden grid grid-cols-4 gap-2 mt-2"></div>
+                </div>
+                <div class="flex justify-end space-x-2 pt-3 border-t border-zinc-600/40">
+                    <button type="button" onclick="closeModal('addAppModal')" class="retro-btn px-4 py-1">Cancel</button>
+                    <button type="submit" id="appFormSubmitBtn" class="retro-btn px-4 py-1 text-emerald-400 font-bold">Add Card</button>
                 </div>
             </form>
         </div>
     </div>
 
+    <!-- RETRO 90s BOUNCING POLYGON SCREENSAVER OVERLAY (EASTER EGG) -->
+    <div id="screensaverOverlay" onclick="stopScreensaver()" class="hidden fixed inset-0 bg-black z-[100] cursor-pointer">
+        <canvas id="screensaverCanvas" class="w-full h-full block"></canvas>
+        <div class="fixed bottom-4 right-4 font-mono text-[11px] text-zinc-500 pointer-events-none">
+            Click anywhere or press any key to wake
+        </div>
+    </div>
+
     <script>
-        // INITIAL DATA REPOSITORY
-        const initialApps = [
+        // POLISH / MATURITY SPECTRUM CONFIG
+        const POLISH_LEVELS = {
+            1: { label: 'Raw Concept', color: 'bg-rose-500', text: 'text-rose-400' },
+            2: { label: 'Prototype', color: 'bg-amber-500', text: 'text-amber-400' },
+            3: { label: 'Workable', color: 'bg-yellow-400', text: 'text-yellow-400' },
+            4: { label: 'Polished', color: 'bg-cyan-400', text: 'text-cyan-400' },
+            5: { label: 'Ship-Ready', color: 'bg-emerald-400', text: 'text-emerald-400' }
+        };
+
+        // 7 RETRO 1990s WALLPAPERS (WITH ADAPTIVE DARK & LIGHT PREVIEWS)
+        const RETRO_WALLPAPERS = [
             {
-                id: 'p2_usagemodes',
-                filename: 'p2_usagemodes.html',
-                title: 'Polestar 2 Interactive Usage Mode Explorer',
-                desc: 'Interactive breakdown and system visualizer for Polestar 2 EV driving modes and settings.',
-                image: 'https://picsum.photos/seed/polestar/600/300',
-                dateAdded: 1700000000000
+                id: 'wp-dots',
+                name: 'Micro-Dot Matrix',
+                darkPreview: 'background-color:#1a1a1a; background-image:radial-gradient(#444 20%, transparent 21%); background-size:8px 8px;',
+                lightPreview: 'background-color:#c8ccd4; background-image:radial-gradient(#8e95a3 20%, transparent 21%); background-size:8px 8px;'
             },
             {
-                id: 'compile',
-                filename: 'compile.html',
-                title: 'ComPile',
-                desc: 'AI-powered document scanner to transform random paperwork into neatly sorted digital "Piles".',
-                image: 'https://picsum.photos/seed/calc/600/300',
-                dateAdded: 1700000001000
+                id: 'wp-teal',
+                name: 'Teal Workstation',
+                darkPreview: 'background-color:#005f6b; background-image:radial-gradient(rgba(255,255,255,0.12) 1px, transparent 1px); background-size:10px 10px;',
+                lightPreview: 'background-color:#2c7a7b; background-image:radial-gradient(rgba(0,0,0,0.12) 1px, transparent 1px); background-size:10px 10px;'
             },
+            {
+                id: 'wp-memphis',
+                name: '90s Memphis Confetti',
+                darkPreview: 'background-color:#1d1e2c; background-image:radial-gradient(#5c6bc0 22%, transparent 23%); background-size:12px 12px;',
+                lightPreview: 'background-color:#d6dae3; background-image:radial-gradient(#3f51b5 22%, transparent 23%); background-size:12px 12px;'
+            },
+            {
+                id: 'wp-cybergrid',
+                name: 'Wireframe Grid',
+                darkPreview: 'background-color:#14121f; background-image:linear-gradient(to right, rgba(92,107,192,0.5) 1px, transparent 1px), linear-gradient(to bottom, rgba(92,107,192,0.5) 1px, transparent 1px); background-size:10px 10px;',
+                lightPreview: 'background-color:#cfd5e2; background-image:linear-gradient(to right, rgba(63,81,181,0.35) 1px, transparent 1px), linear-gradient(to bottom, rgba(63,81,181,0.35) 1px, transparent 1px); background-size:10px 10px;'
+            },
+            {
+                id: 'wp-dither',
+                name: '1-Bit Dither',
+                darkPreview: 'background-color:#1e1e1e; background-image:linear-gradient(45deg, #3a3a3a 25%, transparent 25%), linear-gradient(-45deg, #3a3a3a 25%, transparent 25%); background-size:6px 6px;',
+                lightPreview: 'background-color:#c2c6d0; background-image:linear-gradient(45deg, #9ca3af 25%, transparent 25%), linear-gradient(-45deg, #9ca3af 25%, transparent 25%); background-size:6px 6px;'
+            },
+            {
+                id: 'wp-blueprint',
+                name: 'CAD Blueprint',
+                darkPreview: 'background-color:#13293d; background-image:linear-gradient(rgba(125,211,252,0.35) 1px, transparent 1px), linear-gradient(90deg, rgba(125,211,252,0.35) 1px, transparent 1px); background-size:12px 12px;',
+                lightPreview: 'background-color:#dbeafe; background-image:linear-gradient(rgba(30,64,175,0.28) 1px, transparent 1px), linear-gradient(90deg, rgba(30,64,175,0.28) 1px, transparent 1px); background-size:12px 12px;'
+            },
+            {
+                id: 'wp-scanlines',
+                name: 'CRT Scanlines',
+                darkPreview: 'background-color:#17191c; background-image:repeating-linear-gradient(0deg, #000, #000 1px, transparent 1px, transparent 3px);',
+                lightPreview: 'background-color:#cdd2dc; background-image:repeating-linear-gradient(0deg, rgba(0,0,0,0.18), rgba(0,0,0,0.18) 1px, transparent 1px, transparent 3px);'
+            }
         ];
 
-        // LOCAL STORAGE STATE MANAGEMENT
-        let appsList = JSON.parse(localStorage.getItem('gemini_apps_data')) || initialApps;
-        let pinnedAppIds = JSON.parse(localStorage.getItem('gemini_pinned_apps')) || ['p2_usagemodes'];
+        // CLEAN INITIAL STATE (NO PLACEHOLDER CARDS)
+        const STORAGE_KEY_APPS = 'gemini_apps_v2';
+        let appsList = JSON.parse(localStorage.getItem(STORAGE_KEY_APPS)) || [];
+        appsList = appsList.map(app => {
+            if (!Array.isArray(app.images)) {
+                app.images = app.image ? [app.image] : [];
+            }
+            if (!app.polish || app.polish < 1 || app.polish > 5) {
+                app.polish = 3;
+            }
+            return app;
+        });
+
+        let pinnedAppIds = JSON.parse(localStorage.getItem('gemini_pinned_apps')) || [];
         let condensedAppIds = JSON.parse(localStorage.getItem('gemini_condensed_apps')) || [];
         let appUsageHistory = JSON.parse(localStorage.getItem('gemini_usage_history')) || {};
+        let carouselIndices = {};
+        let pendingUploadedImages = [];
+        let pendingDeleteId = null;
+
+        // DESKTOP APPEARANCE STATE
+        let currentTheme = localStorage.getItem('gemini_desktop_theme') || 'dark';
+        let currentWallpaper = localStorage.getItem('gemini_desktop_wallpaper') || 'wp-dots';
         
-        const ADMIN_PIN = "0525";
+        const ADMIN_PIN = "1998";
         let isAdmin = false;
+
+        // APPLY THEME & WALLPAPER
+        function applyDesktopAppearance() {
+            const htmlEl = document.documentElement;
+            if (currentTheme === 'light') {
+                htmlEl.classList.add('theme-light');
+                htmlEl.classList.remove('dark');
+            } else {
+                htmlEl.classList.remove('theme-light');
+                htmlEl.classList.add('dark');
+            }
+
+            // Update wallpaper classes
+            RETRO_WALLPAPERS.forEach(wp => document.body.classList.remove(wp.id));
+            document.body.classList.add(currentWallpaper);
+
+            // Sync menu labels & settings modal UI
+            const themeMenuText = document.getElementById('themeMenuText');
+            const themeMenuIcon = document.getElementById('themeMenuIcon');
+            if (themeMenuText && themeMenuIcon) {
+                if (currentTheme === 'light') {
+                    themeMenuText.innerText = 'Switch to Dark Mode';
+                    themeMenuIcon.className = 'fa-solid fa-moon text-indigo-400 w-4';
+                } else {
+                    themeMenuText.innerText = 'Switch to Light Mode';
+                    themeMenuIcon.className = 'fa-solid fa-sun text-amber-400 w-4';
+                }
+            }
+
+            const checkDark = document.getElementById('themeCheckDark');
+            const checkLight = document.getElementById('themeCheckLight');
+            if (checkDark && checkLight) {
+                checkDark.classList.toggle('hidden', currentTheme !== 'dark');
+                checkLight.classList.toggle('hidden', currentTheme !== 'light');
+            }
+
+            const wpMeta = RETRO_WALLPAPERS.find(w => w.id === currentWallpaper);
+            const activeWpLabel = document.getElementById('activeWallpaperName');
+            if (activeWpLabel && wpMeta) activeWpLabel.innerText = wpMeta.name;
+
+            renderWallpaperOptions();
+        }
+
+        function setThemeMode(mode) {
+            currentTheme = mode;
+            localStorage.setItem('gemini_desktop_theme', mode);
+            applyDesktopAppearance();
+        }
+
+        function toggleThemeMode() {
+            setThemeMode(currentTheme === 'dark' ? 'light' : 'dark');
+            closeAllMenus();
+        }
+
+        function setWallpaper(wpId) {
+            currentWallpaper = wpId;
+            localStorage.setItem('gemini_desktop_wallpaper', wpId);
+            applyDesktopAppearance();
+        }
+
+        function renderWallpaperOptions() {
+            const grid = document.getElementById('wallpaperGrid');
+            if (!grid) return;
+            grid.innerHTML = RETRO_WALLPAPERS.map(wp => {
+                const isSelected = wp.id === currentWallpaper;
+                const previewCss = currentTheme === 'light' ? wp.lightPreview : wp.darkPreview;
+                return `
+                    <button type="button" onclick="setWallpaper('${wp.id}')" class="border-2 ${isSelected ? 'border-indigo-400 ring-2 ring-indigo-400/50' : 'border-black'} p-1.5 text-left surface-subbox hover:border-indigo-400 transition-all">
+                        <div class="h-10 w-full border border-black mb-1.5" style="${previewCss}"></div>
+                        <div class="text-[10px] font-bold truncate">${wp.name}</div>
+                    </button>
+                `;
+            }).join('');
+        }
 
         // RENDER GALLERY CARDS
         function renderGallery() {
@@ -536,12 +977,15 @@
                     return a.title.localeCompare(b.title);
                 } else if (sortBy === 'alpha-desc') {
                     return b.title.localeCompare(a.title);
+                } else if (sortBy === 'polish') {
+                    const diff = (b.polish || 3) - (a.polish || 3);
+                    return diff !== 0 ? diff : a.title.localeCompare(b.title);
                 } else if (sortBy === 'recent') {
                     const timeA = appUsageHistory[a.id] || 0;
                     const timeB = appUsageHistory[b.id] || 0;
                     return timeB - timeA;
                 } else {
-                    return 0; // Default order
+                    return 0;
                 }
             });
 
@@ -549,7 +993,21 @@
             container.innerHTML = '';
 
             if (filtered.length === 0) {
-                document.getElementById('noResults').classList.remove('hidden');
+                const noResultsEl = document.getElementById('noResults');
+                const emptyTitle = document.getElementById('emptyStateTitle');
+                const emptyDesc = document.getElementById('emptyStateDesc');
+                const emptyResetBtn = document.getElementById('emptyResetBtn');
+                noResultsEl.classList.remove('hidden');
+
+                if (appsList.length === 0) {
+                    emptyTitle.innerText = 'No Web Apps Registered Yet';
+                    emptyDesc.innerText = 'Your gallery shelf is clean and ready. Unlock Owner Access under the Edit menu to register your first web app card.';
+                    emptyResetBtn.classList.add('hidden');
+                } else {
+                    emptyTitle.innerText = 'No Matching Web Apps';
+                    emptyDesc.innerText = 'No apps match your search filter. Try clearing your search terms.';
+                    emptyResetBtn.classList.remove('hidden');
+                }
                 return;
             } else {
                 document.getElementById('noResults').classList.add('hidden');
@@ -558,12 +1016,62 @@
             filtered.forEach(app => {
                 const isPinned = pinnedAppIds.includes(app.id);
                 const isCondensed = condensedAppIds.includes(app.id);
+                const images = Array.isArray(app.images) ? app.images : [];
+                const hasImages = images.length > 0;
+                const hasMultiple = images.length > 1;
+                const currentIdx = carouselIndices[app.id] || 0;
+                const polishLevel = app.polish || 3;
+                const polishMeta = POLISH_LEVELS[polishLevel] || POLISH_LEVELS[3];
+                const isConfirmingDelete = pendingDeleteId === app.id;
+
+                const segmentsHTML = [1, 2, 3, 4, 5].map(step => `
+                    <div class="h-1.5 flex-1 border border-black ${step <= polishLevel ? polishMeta.color : 'bg-zinc-700/60'}"></div>
+                `).join('');
+
+                const thumbnailSection = hasImages ? `
+                    <div class="thumbnail-container group">
+                        <img id="img-${app.id}" src="${images[currentIdx]}" alt="${app.title} Preview">
+                        ${hasMultiple ? `
+                            <button type="button" class="carousel-btn left-2" onclick="cycleCarousel('${app.id}', -1)" title="Previous Screenshot">
+                                <i class="fa-solid fa-chevron-left"></i>
+                            </button>
+                            <button type="button" class="carousel-btn right-2" onclick="cycleCarousel('${app.id}', 1)" title="Next Screenshot">
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </button>
+                            <span id="counter-${app.id}" class="carousel-counter">${currentIdx + 1} / ${images.length}</span>
+                        ` : ''}
+                    </div>
+                ` : '';
+
+                const adminControlsHTML = isConfirmingDelete ? `
+                    <div class="admin-only items-center justify-between gap-2 bg-rose-950/90 border border-rose-500 px-2.5 py-1.5 text-[11px] font-mono text-rose-200">
+                        <span>Delete this app?</span>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="confirmDeleteApp('${app.id}')" class="bg-rose-600 hover:bg-rose-500 text-white px-2 py-0.5 font-bold border border-black">Yes</button>
+                            <button type="button" onclick="cancelDeleteApp()" class="bg-zinc-700 hover:bg-zinc-600 text-white px-2 py-0.5 border border-black">No</button>
+                        </div>
+                    </div>
+                ` : `
+                    <div class="admin-only items-center justify-between border-t border-zinc-600/30 pt-2 text-[11px] font-mono">
+                        <span class="text-theme-muted text-[10px]">Owner Tools</span>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="openEditAppModal('${app.id}')" class="retro-btn px-2 py-0.5 text-cyan-400 hover:text-cyan-300 flex items-center gap-1" title="Edit App Card">
+                                <i class="fa-solid fa-pen-to-square text-[10px]"></i>
+                                <span>Edit</span>
+                            </button>
+                            <button type="button" onclick="requestDeleteApp('${app.id}')" class="retro-btn px-2 py-0.5 text-rose-400 hover:text-rose-300 flex items-center gap-1" title="Delete App Card">
+                                <i class="fa-solid fa-trash-can text-[10px]"></i>
+                                <span>Delete</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
 
                 const cardHTML = `
-                    <div class="app-window ${isCondensed ? 'condensed' : ''}" id="card-${app.id}">
+                    <div class="app-window flex flex-col ${isCondensed ? 'condensed' : ''} ${!hasImages ? 'no-image' : ''}" id="card-${app.id}">
                         <div class="window-title-bar">
                             <div class="close-box" onclick="togglePinApp('${app.id}')" title="${isPinned ? 'Unpin App' : 'Pin to Top'}">
-                                <i class="fa-solid fa-star ${isPinned ? 'text-amber-400' : 'text-zinc-600'} text-[9px]"></i>
+                                <i class="fa-solid fa-star ${isPinned ? 'text-amber-400' : 'text-zinc-500'} text-[9px]"></i>
                             </div>
                             <div class="window-stripes"><div></div><div></div><div></div></div>
                             <div class="window-title">${app.filename}</div>
@@ -571,29 +1079,241 @@
                                 ${isCondensed ? '+' : '−'}
                             </div>
                         </div>
-                        <div class="thumbnail-container">
-                            <img src="${app.image}" alt="${app.title} Preview" onerror="this.src='https://placehold.co/600x300/1f2937/9ca3af?text=Preview+Unavailable'">
-                        </div>
-                        <div class="p-4 flex flex-col justify-between flex-1 border-t border-zinc-700">
+                        ${thumbnailSection}
+                        <div class="p-4 flex flex-col justify-between flex-1 ${hasImages ? 'border-t border-zinc-600/40' : ''}">
                             <div>
                                 <div class="flex items-start justify-between gap-2 mb-1.5">
-                                    <h3 class="text-base font-bold font-sans text-white leading-snug">${app.title}</h3>
-                                    <button onclick="togglePinApp('${app.id}')" class="text-zinc-500 hover:text-amber-400 transition-colors p-0.5">
-                                        <i class="fa-solid fa-star ${isPinned ? 'text-amber-400' : 'text-zinc-600'} text-xs"></i>
+                                    <h3 class="text-base font-bold font-sans text-theme-main leading-snug">${app.title}</h3>
+                                    <button onclick="togglePinApp('${app.id}')" class="text-theme-muted hover:text-amber-400 transition-colors p-0.5" title="${isPinned ? 'Unpin' : 'Pin to top'}">
+                                        <i class="fa-solid fa-star ${isPinned ? 'text-amber-400' : 'text-zinc-500'} text-xs"></i>
                                     </button>
                                 </div>
-                                <p class="card-desc text-xs text-mac-textMuted line-clamp-2 mb-4 leading-relaxed font-sans">${app.desc}</p>
+                                <p class="card-desc text-xs text-theme-muted ${hasImages ? 'line-clamp-2' : ''} mb-3 leading-relaxed font-sans">${app.desc}</p>
                             </div>
-                            <div>
+                            <div class="space-y-2.5">
+                                <div class="surface-subbox border p-2" title="Polish Level: ${polishLevel}/5 (${polishMeta.label})">
+                                    <div class="flex items-center justify-between text-[10px] font-mono mb-1">
+                                        <span class="text-theme-muted uppercase tracking-wider">Polish</span>
+                                        <span class="${polishMeta.text} font-bold">${polishMeta.label}</span>
+                                    </div>
+                                    <div class="flex gap-1">
+                                        ${segmentsHTML}
+                                    </div>
+                                </div>
                                 <a href="${app.filename}" target="_blank" onclick="trackLaunch('${app.id}')" class="launch-btn">
                                     Open Application
                                 </a>
+                                ${adminControlsHTML}
                             </div>
                         </div>
                     </div>
                 `;
                 container.insertAdjacentHTML('beforeend', cardHTML);
             });
+        }
+
+        // EDIT & DELETE APP HANDLERS
+        function openAddAppModal() {
+            closeAllMenus();
+            const form = document.getElementById('appEditorForm');
+            if (form) form.reset();
+            document.getElementById('editAppId').value = '';
+            document.getElementById('appFormModalTitle').innerText = 'Register New App';
+            document.getElementById('appFormSubmitBtn').innerText = 'Add Card';
+            updatePolishPreview(4);
+            pendingUploadedImages = [];
+            renderUploadedPreviews();
+            openModal('addAppModal');
+        }
+
+        function openEditAppModal(appId) {
+            const app = appsList.find(a => a.id === appId);
+            if (!app) return;
+
+            document.getElementById('editAppId').value = app.id;
+            document.getElementById('appFormModalTitle').innerText = `Edit App — ${app.title}`;
+            document.getElementById('appFormSubmitBtn').innerText = 'Save Changes';
+
+            document.getElementById('newTitle').value = app.title;
+            document.getElementById('newFilename').value = app.filename;
+            document.getElementById('newDesc').value = app.desc;
+
+            const polishVal = app.polish || 4;
+            const radio = document.querySelector(`input[name="newPolish"][value="${polishVal}"]`);
+            if (radio) radio.checked = true;
+            updatePolishPreview(polishVal);
+
+            pendingUploadedImages = Array.isArray(app.images) ? [...app.images] : [];
+            renderUploadedPreviews();
+
+            openModal('addAppModal');
+        }
+
+        function requestDeleteApp(appId) {
+            pendingDeleteId = appId;
+            renderGallery();
+        }
+
+        function cancelDeleteApp() {
+            pendingDeleteId = null;
+            renderGallery();
+        }
+
+        function confirmDeleteApp(appId) {
+            appsList = appsList.filter(a => a.id !== appId);
+            pinnedAppIds = pinnedAppIds.filter(id => id !== appId);
+            condensedAppIds = condensedAppIds.filter(id => id !== appId);
+            delete appUsageHistory[appId];
+            pendingDeleteId = null;
+
+            localStorage.setItem(STORAGE_KEY_APPS, JSON.stringify(appsList));
+            localStorage.setItem('gemini_pinned_apps', JSON.stringify(pinnedAppIds));
+            localStorage.setItem('gemini_condensed_apps', JSON.stringify(condensedAppIds));
+            localStorage.setItem('gemini_usage_history', JSON.stringify(appUsageHistory));
+            renderGallery();
+        }
+
+        function handleSaveApp(e) {
+            e.preventDefault();
+            const editId = document.getElementById('editAppId').value;
+            const title = document.getElementById('newTitle').value.trim();
+            const filename = document.getElementById('newFilename').value.trim();
+            const desc = document.getElementById('newDesc').value.trim();
+            const polishRadio = document.querySelector('input[name="newPolish"]:checked');
+            const polish = polishRadio ? parseInt(polishRadio.value, 10) : 4;
+
+            if (editId) {
+                const idx = appsList.findIndex(a => a.id === editId);
+                if (idx !== -1) {
+                    appsList[idx] = {
+                        ...appsList[idx],
+                        title,
+                        filename,
+                        desc,
+                        polish,
+                        images: [...pendingUploadedImages]
+                    };
+                    carouselIndices[editId] = 0;
+                }
+            } else {
+                const newApp = {
+                    id: filename.replace('.html', '').toLowerCase().replace(/[^a-z0-9_]/g, '') + '_' + Date.now().toString().slice(-4),
+                    filename,
+                    title,
+                    desc,
+                    polish,
+                    images: [...pendingUploadedImages],
+                    dateAdded: Date.now()
+                };
+                appsList.unshift(newApp);
+            }
+
+            try {
+                localStorage.setItem(STORAGE_KEY_APPS, JSON.stringify(appsList));
+            } catch (err) {
+                console.warn('Storage quota reached when saving images locally.', err);
+            }
+
+            e.target.reset();
+            document.getElementById('editAppId').value = '';
+            updatePolishPreview(4);
+            pendingUploadedImages = [];
+            renderUploadedPreviews();
+
+            closeModal('addAppModal');
+            renderGallery();
+        }
+
+        function exportGalleryJson() {
+            closeAllMenus();
+            const dataStr = JSON.stringify(appsList, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `gallery-backup-${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // CYCLE THUMBNAIL CAROUSEL
+        function cycleCarousel(appId, direction) {
+            const app = appsList.find(a => a.id === appId);
+            if (!app || !app.images || app.images.length <= 1) return;
+
+            const total = app.images.length;
+            const current = carouselIndices[appId] || 0;
+            const next = (current + direction + total) % total;
+            carouselIndices[appId] = next;
+
+            const imgEl = document.getElementById(`img-${appId}`);
+            const counterEl = document.getElementById(`counter-${appId}`);
+            if (imgEl) imgEl.src = app.images[next];
+            if (counterEl) counterEl.innerText = `${next + 1} / ${total}`;
+        }
+
+        // HANDLE IMAGE FILE UPLOADS & CLIENT-SIDE COMPRESSION
+        function compressImageFile(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        const maxWidth = 800;
+                        const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+                        canvas.width = img.width * scale;
+                        canvas.height = img.height * scale;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        resolve(canvas.toDataURL('image/jpeg', 0.8));
+                    };
+                    img.onerror = () => resolve(event.target.result);
+                    img.src = event.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function handleImageFilesSelect(event) {
+            const files = Array.from(event.target.files || []);
+            if (files.length === 0) return;
+
+            const compressedResults = await Promise.all(files.map(compressImageFile));
+            pendingUploadedImages = pendingUploadedImages.concat(compressedResults);
+            event.target.value = '';
+            renderUploadedPreviews();
+        }
+
+        function removePendingImage(index) {
+            pendingUploadedImages.splice(index, 1);
+            renderUploadedPreviews();
+        }
+
+        function renderUploadedPreviews() {
+            const container = document.getElementById('uploadedImagesPreview');
+            const countLabel = document.getElementById('uploadCountLabel');
+            if (!container || !countLabel) return;
+
+            countLabel.innerText = `${pendingUploadedImages.length} selected`;
+
+            if (pendingUploadedImages.length === 0) {
+                container.classList.add('hidden');
+                container.innerHTML = '';
+                return;
+            }
+
+            container.classList.remove('hidden');
+            container.innerHTML = pendingUploadedImages.map((src, idx) => `
+                <div class="relative h-14 bg-black border border-zinc-700 group overflow-hidden">
+                    <img src="${src}" class="w-full h-full object-cover" alt="Upload preview ${idx + 1}">
+                    <button type="button" onclick="removePendingImage(${idx})" class="absolute top-0.5 right-0.5 bg-black/80 hover:bg-rose-600 text-white w-4 h-4 flex items-center justify-center text-[9px] border border-zinc-600" title="Remove image">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            `).join('');
         }
 
         // TOGGLE PIN/STAR APP
@@ -653,8 +1373,13 @@
         }
 
         function promptAdminLogin() {
+            closeAllMenus();
             if (isAdmin) lockAdminMode(true);
-            else openModal('adminAuthModal');
+            else {
+                document.getElementById('adminAuthError').classList.add('hidden');
+                document.getElementById('adminPinInput').value = '';
+                openModal('adminAuthModal');
+            }
         }
 
         function handleAdminAuth(e) {
@@ -674,40 +1399,30 @@
             document.body.classList.add('is-admin');
             document.getElementById('adminStatusBadge').classList.remove('hidden');
             document.getElementById('adminMenuText').innerText = 'Lock Owner Access';
-            document.getElementById('footerAdminLabel').innerText = 'Owner (Unlocked)';
-            document.getElementById('footerLockIcon').className = 'fa-solid fa-lock-open text-emerald-400 text-[10px]';
+            const adminIcon = document.getElementById('adminMenuIcon');
+            if (adminIcon) adminIcon.className = 'fa-solid fa-lock-open text-amber-400 w-4';
+            renderGallery();
         }
 
         function lockAdminMode(notify = true) {
             isAdmin = false;
+            pendingDeleteId = null;
             sessionStorage.removeItem('gemini_admin_unlocked');
             document.body.classList.remove('is-admin');
             document.getElementById('adminStatusBadge').classList.add('hidden');
-            document.getElementById('adminMenuText').innerText = 'Owner Login';
-            document.getElementById('footerAdminLabel').innerText = 'Owner Access';
-            document.getElementById('footerLockIcon').className = 'fa-solid fa-lock text-[10px]';
+            document.getElementById('adminMenuText').innerText = 'Owner Login...';
+            const adminIcon = document.getElementById('adminMenuIcon');
+            if (adminIcon) adminIcon.className = 'fa-solid fa-lock text-amber-400 w-4';
+            renderGallery();
         }
 
-        function handleAddNewApp(e) {
-            e.preventDefault();
-            const title = document.getElementById('newTitle').value;
-            const filename = document.getElementById('newFilename').value;
-            const desc = document.getElementById('newDesc').value;
-            const image = document.getElementById('newImage').value || `https://picsum.photos/seed/${Date.now()}/600/300`;
-
-            const newApp = {
-                id: filename.replace('.html', '').toLowerCase() + '_' + Date.now().toString().slice(-4),
-                filename: filename,
-                title: title,
-                desc: desc,
-                image: image,
-                dateAdded: Date.now()
-            };
-
-            appsList.unshift(newApp);
-            localStorage.setItem('gemini_apps_data', JSON.stringify(appsList));
-            closeModal('addAppModal');
-            renderGallery();
+        function updatePolishPreview(val) {
+            const meta = POLISH_LEVELS[val] || POLISH_LEVELS[4];
+            const labelEl = document.getElementById('polishSelectedLabel');
+            if (labelEl) {
+                labelEl.innerText = `${val}/5 — ${meta.label}`;
+                labelEl.className = `text-[10px] font-bold ${meta.text}`;
+            }
         }
 
         // COPY PROMPT FOR AI DESCRIPTION
@@ -730,12 +1445,72 @@
             }
         }
 
-        // MODAL CONTROLS
+        // RETRO EASTER EGG: SCREENSAVER
+        let screensaverRaf = null;
+        function startScreensaver() {
+            closeAllMenus();
+            const overlay = document.getElementById('screensaverOverlay');
+            const canvas = document.getElementById('screensaverCanvas');
+            if (!overlay || !canvas) return;
+            overlay.classList.remove('hidden');
+
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const vertices = Array.from({ length: 5 }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                vx: (Math.random() * 3 + 1.5) * (Math.random() < 0.5 ? 1 : -1),
+                vy: (Math.random() * 3 + 1.5) * (Math.random() < 0.5 ? 1 : -1)
+            }));
+            const trail = [];
+            let hue = 220;
+
+            function frame() {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.16)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                vertices.forEach(v => {
+                    v.x += v.vx;
+                    v.y += v.vy;
+                    if (v.x <= 0 || v.x >= canvas.width) v.vx *= -1;
+                    if (v.y <= 0 || v.y >= canvas.height) v.vy *= -1;
+                });
+
+                trail.push(vertices.map(v => ({ x: v.x, y: v.y })));
+                if (trail.length > 14) trail.shift();
+
+                hue = (hue + 0.6) % 360;
+                trail.forEach((poly, idx) => {
+                    ctx.beginPath();
+                    ctx.strokeStyle = `hsla(${(hue + idx * 8) % 360}, 85%, 62%, ${(idx + 1) / trail.length})`;
+                    ctx.lineWidth = 1.5;
+                    poly.forEach((pt, i) => {
+                        if (i === 0) ctx.moveTo(pt.x, pt.y);
+                        else ctx.lineTo(pt.x, pt.y);
+                    });
+                    ctx.closePath();
+                    ctx.stroke();
+                });
+
+                screensaverRaf = requestAnimationFrame(frame);
+            }
+            frame();
+        }
+
+        function stopScreensaver() {
+            const overlay = document.getElementById('screensaverOverlay');
+            if (overlay) overlay.classList.add('hidden');
+            if (screensaverRaf) cancelAnimationFrame(screensaverRaf);
+            screensaverRaf = null;
+        }
+
+        // MODAL & DROPDOWN MENU CONTROLS
         function openModal(id) {
+            closeAllMenus();
             const el = document.getElementById(id);
             if (el) el.classList.remove('hidden');
-            const menu = document.getElementById('appleMenu');
-            if (menu) menu.classList.add('hidden');
         }
 
         function closeModal(id) {
@@ -743,21 +1518,43 @@
             if (el) el.classList.add('hidden');
         }
 
-        function toggleMenu(id) {
-            const el = document.getElementById(id);
-            if (el) el.classList.toggle('hidden');
+        function closeAllMenus() {
+            document.querySelectorAll('.menu-dropdown').forEach(m => m.classList.add('hidden'));
         }
+
+        function toggleMenu(id) {
+            const target = document.getElementById(id);
+            const wasHidden = target ? target.classList.contains('hidden') : true;
+            closeAllMenus();
+            if (target && wasHidden) target.classList.remove('hidden');
+        }
+
+        // Close menus when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.menu-trigger') && !e.target.closest('.menu-dropdown')) {
+                closeAllMenus();
+            }
+        });
 
         // INIT
         window.addEventListener('load', () => {
+            applyDesktopAppearance();
             checkAdminState();
             renderGallery();
         });
 
         // SHORTCUTS
         window.addEventListener('keydown', (e) => {
+            const ss = document.getElementById('screensaverOverlay');
+            if (ss && !ss.classList.contains('hidden')) {
+                stopScreensaver();
+                return;
+            }
             if (e.key === 'Escape') {
+                closeAllMenus();
                 closeModal('publicAboutModal');
+                closeModal('aboutModal');
+                closeModal('settingsModal');
                 closeModal('adminAuthModal');
                 closeModal('addAppModal');
             }
